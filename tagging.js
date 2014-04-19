@@ -278,6 +278,7 @@
                 comma:    188,
                 enter:    13,
                 spacebar: 32,
+                tabkey: 9,
             };
 
             // Special keys to remove last tag
