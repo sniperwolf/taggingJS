@@ -227,6 +227,14 @@
                 .html( actual_settings[ "close-char" ] )
                 // click addEventListener
                 .click(function() {
+                    // remove tag from "tags" array
+                    for ( i = 0; i < tags.length; i += 1 ) {
+                        if ( tags[ i ][ 0 ] == $tag[ 0 ] ) {
+                            tags[ i ].splice( i, 1 );
+                            break;
+                        }
+                    }
+                    // remove the actual element
                     $tag.remove();
                 })
                 // finally append close button to tag element
