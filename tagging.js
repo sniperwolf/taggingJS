@@ -178,7 +178,7 @@
             // Creating a new div for the new tag
             $tag = $( document.createElement( "div" ) )
                         .addClass( self.config[ "tag-class" ] )
-                        .html(  "<span>" + self.config[ "tag-char" ] + "</span> " + text  );
+                        .html(  "<span>" + self.config[ "tag-char" ] + "</span> " + "<span class='tag-text'>" + text + "</span>" );
 
             // Creating and Appending hidden input
             $( document.createElement( "input" ) )
