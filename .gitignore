@@ -25,6 +25,8 @@ Thumbs.db
 .coverage
 .harvest
 node_modules/
+bower_components/
+*.tgz
 --time/
 
 npm-debug.txt

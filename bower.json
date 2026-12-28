@@ -1,16 +1,23 @@
 {
   "name": "taggingJS",
-  "version": "1.3.1",
+  "version": "2.0.0",
+  "license": "MIT",
   "main": ["tagging.js", "example/tag-basic-style.css"],
   "ignore": [
     "**/.*",
-    "*.html",
-    "*.md",
-    "*.json",
-    "*.min.js",
-    "test"
+    "example/index.html",
+    "example/screen.css",
+    "example/*.png",
+    "extra",
+    "scripts",
+    "test",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "MAINTENANCE.md",
+    "package*.json",
+    "taggingjs.jquery.json"
   ],
   "dependencies": {
-    "jquery": ">=1.5"
+    "jquery": ">=3.7.1 <5"
   }
 }

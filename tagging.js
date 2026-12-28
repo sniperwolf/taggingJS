@@ -1,5 +1,4 @@
-// taggingJS v1.3.3
-//    2015-05-04
+// taggingJS v2.0.0
 
 // Copyright (c) 2014 Fabrizio Fallico
 
@@ -22,6 +21,8 @@
 // THE SOFTWARE.
 (function( $, window, document, undefined ) {
 
+    var legacyKeys = { 8: "Backspace", 13: "Enter", 32: " ", 46: "Delete", 188: "," };
+
     /**
      * taggingJS Constructor
      *
@@ -33,7 +34,7 @@
         this.$elem   = $( elem );     // jQuerify tag box
         this.options = options;       // JS custom options
         this.tags = [];               // Here we store all tags
-        // this.$type_zone = void 0;  // The tag box's input zone
+        this.keys = $.extend( true, {}, this.keys );
     };
 
     /**
@@ -56,8 +57,11 @@
             }
         },
 
-        // Default options value
+        // Default options
         defaults: {
+            "allowed-words": [],                            // Empty allows any tag
+            "allowed-words-callback": window.alert,
+            "allowed-words-text": "Tag not allowed:",
             "case-sensitive": false,                        // True to allow differences between lowercase and uppercase
             "close-char": "&times;",                        // Single Tag close char
             "close-class": "tag-i",                         // Single Tag close class
@@ -76,7 +80,8 @@
             "no-duplicate-text": "Duplicate tag:",          // Basic text passed to no-duplicate callback
             "no-enter": false,                              // Enter key add a new tag, true to avoid that
             "no-spacebar": false,                           // Spacebar key add a new tag by default, true to avoid that
-            "pre-tags-separator": ", ",                     // By default, you must put new tags using a new line
+            "placeholder": "",                              // Hint inside the type zone
+            "pre-tags-separator": ", ",                     // Separator for initial tags
             "tag-box-class": "tagging",                     // Class of the tag box
             "tag-box-editable-class": "editable",           // Class of the tag box when editable, used together with tags-limit option for css targeting
             "tag-char": "#",                                // Single Tag char
@@ -85,131 +90,78 @@
             "tags-input-name": "tag",                       // Name to use as name="" in single tags (by default tag[])
             "tag-on-blur": true,                            // Add the current tag if user clicks away from type-zone
             "tags-limit": 0,                                // Limit the number of tags that can be added, zero means no limit
-            "type-zone-class": "type-zone",                 // Class of the type-zone
-            "allowed-words": [],                           // Array of allowed words
-            "allowed-words-callback": window.alert,       // Function to call when there is a allowed words
-            "allowed-words-text": "Tag not allowed:"      // Basic text passed to allowed-words callback
+            "type-zone-class": "type-zone"                  // Class of the type-zone
+        },
 
+        // Use the same comparison for configured words and incoming tags.
+        normalize: function( text ) {
+            return this.config[ "case-sensitive" ] ? text : text.toLowerCase();
         },
 
         /**
-         * Add a tag
-         *
-         * @param string            text  Text to add as tag, if null we get the content of tag box type_zone.
-         * @return boolean|funtion        true if OK; false if NO; function with some config error.
+         * Add a string, an array of strings, or the current input.
          */
-        add: function( text ) {
+        add: function( text, existing ) {
+            var self = this, config = self.config, $tag, l,
+                prefix = config[ "tag-char" ],
+                characters = config[ "forbidden-chars" ],
+                forbidden = config[ "forbidden-words" ],
+                allowed = config[ "allowed-words" ];
 
-            // console.log( 'add' );
-
-            var $tag, l, self,
-                index, forbidden_words,
-                callback_f, callback_t, allowed_words;
-
-            // Caching this
-            self = this;
-
-            // If text is an array, call add on each element
-            if ( $.isArray( text ) ) {
-                // Adding text present on type_zone as tag on first call
-                return $.each( text, function() {
-                    self.add( this + "" );
+            if ( Array.isArray( text ) ) {
+                return $.each( text, function( index, value ) {
+                    self.add( String( value ), existing );
                 });
             }
 
-            // Forbidden Words shortcut
-            forbidden_words = self.config[ "forbidden-words" ];
-
-            allowed_words   = self.config[ "allowed-words"];
-
-            // If no text is passed, take it as text of $type_zone and then empty it
-            if ( ! text ) {
+            if ( text == null ) {
                 text = self.valInput();
                 self.emptyInput();
-            }
 
-            // If text is empty too, then go out
-            if ( ! text || ! text.length ) {
-                return false;
-            }
-
-            // If case-sensitive is true, write everything in lowercase
-            if ( ! self.config[ "case-sensitive" ] ) {
-                text = text.toLowerCase();
-            }
-
-            // If tag-char already given remove it
-            if ( self.config[ "no-duplicate-tag-char" ] && text.charAt(0) === self.config[ "tag-char" ] ) {
-                text = text.substring(1);
-            }
-
-            // Checking if text is a Forbidden Word
-            l = forbidden_words.length;
-            while ( l-- ) {
-
-                // Looking for a forbidden words
-                index = text.indexOf( forbidden_words[ l ] );
-
-                // There is a forbidden word
-                if ( index >= 0 ) {
-
-                    // Removing all text and ','
-                    self.emptyInput();
-
-                    // Renaiming
-                    callback_f = self.config[ "forbidden-words-callback" ];
-                    callback_t = self.config[ "forbidden-words-text" ];
-
-                    // Remove as a duplicate
-                    return self.throwError( callback_f, callback_t, text );
-                }
-            }
-
-            // Check if text is allowed or not
-            l = allowed_words.length;
-            while ( l-- ) {
-
-                //  looking for words which are allowed
-                if ( ! allowed_words.includes(text) ) {
-
-                    // Removing all text and ','
-                    self.emptyInput();
-
-                    // Renaiming
-                    callback_f = self.config[ "allowed-words-callback" ];
-                    callback_t = self.config[ "allowed-words-text" ];
-
-                    // Remove as a duplicate
-                    return self.throwError( callback_f, callback_t, text );
-                }
-            }
-
-            // If no-duplicate is true, check that the text is not already present
-            if ( self.config[ "no-duplicate" ] ) {
-
-                // Looking for each text inside tags
-                l = self.tags.length;
-                while ( l-- ) {
-                    if ( self.tags[ l ].pure_text === text ) {
-
-                        // Removing all text and ','
-                        self.emptyInput();
-
-                        // Renaiming
-                        callback_f = self.config[ "no-duplicate-callback" ];
-                        callback_t = self.config[ "no-duplicate-text" ];
-
-                        // Remove the duplicate
-                        return self.throwError( callback_f, callback_t, text );
-
+                // Pasting and then leaving the field can skip keydown entirely.
+                for ( l = 0; l < characters.length; l++ ) {
+                    if ( text.indexOf( characters[ l ] ) >= 0 ) {
+                        return self.rejectTag( "forbidden-chars", characters[ l ] );
                     }
                 }
             }
 
-            // Creating a new div for the new tag
+            if ( !text || ( config[ "tags-limit" ] > 0 && self.tags.length >= config[ "tags-limit" ] ) ) {
+                return false;
+            }
+
+            if ( !existing && config[ "no-duplicate-tag-char" ] && prefix && text.indexOf( prefix ) === 0 ) {
+                text = text.slice( prefix.length );
+                if ( !text ) {
+                    return false;
+                }
+            }
+
+            text = self.normalize( text );
+
+            for ( l = 0; l < forbidden.length; l++ ) {
+                if ( text.indexOf( self.normalize( forbidden[ l ] ) ) >= 0 ) {
+                    return self.rejectTag( "forbidden-words", text );
+                }
+            }
+
+            if ( allowed.length && !allowed.some(function( word ) {
+                return self.normalize( word ) === text;
+            }) ) {
+                return self.rejectTag( "allowed-words", text );
+            }
+
+            if ( config[ "no-duplicate" ] && self.tags.some(function( tag ) {
+                return tag.pure_text === text;
+            }) ) {
+                return self.rejectTag( "no-duplicate", text );
+            }
+
+            // Labels and tag values are plain text, including any markup characters.
             $tag = $( document.createElement( "div" ) )
-                        .addClass( self.config[ "tag-class" ] )
-                        .html(  "<span>" + self.config[ "tag-char" ] + "</span> " + text  );
+                .addClass( config[ "tag-class" ] )
+                .append( $( document.createElement( "span" ) ).text( prefix ) )
+                .append( document.createTextNode( " " + text ) );
 
             // Creating and Appending hidden input
             $( document.createElement( "input" ) )
@@ -219,21 +171,16 @@
                 .val( text )
                 .appendTo( $tag );
 
-            // Creating and tag button (with "x" to remove tag)
-            $( document.createElement( "a" ) )
-                .attr( "role", "button" )
-                // adding custom class
-                .addClass( self.config[ "close-class" ] )
-                // using custom char
-                .html( self.config[ "close-char" ] )
-                // click addEventListener
-                .click(function() {
+            $( document.createElement( "button" ) )
+                .attr( "type", "button" )
+                .attr( "aria-label", "Remove " + text )
+                .addClass( config[ "close-class" ] )
+                .text( config[ "close-char" ] === "&times;" ? "×" : config[ "close-char" ] )
+                .on( "click", function() {
                     self.remove( $tag );
                 })
-                // finally append close button to tag element
                 .appendTo( $tag );
 
-            // Adding pure_text and position property to $tag
             $tag.pure_text = text;
 
             // Adding to tags the new tag (as jQuery Object)
@@ -258,45 +205,26 @@
             return true;
         },
 
-        /**
-         * Add a special keys
-         *
-         * @param  array       arr  Array like ['type', obj], where 'type' is 'add' or 'remove', obj is { key_name: key_num }
-         * @return string|obj       Error message or actually 'type'_key (add_key or remove_key).
-         */
+        // Special keys can use KeyboardEvent.key strings or legacy numeric codes.
         addSpecialKeys: function( arr ) {
-            // console.log( 'addSpecialKeys' );
+            var self = this, type = arr[ 0 ], obj = arr[ 1 ];
 
-            var self, value, to_add, obj, type;
-
-            self   = this;
-            type   = arr[0];
-            obj    = arr[1];
-            to_add = {};
-
-            // If obj is an array, call addSpecialKeys on each element
-            if ( $.isArray( obj ) ) {
-                return $.each( obj, function() {
-                    self.addSpecialKeys( [ type, this ] );
+            if ( Array.isArray( obj ) ) {
+                return $.each( obj, function( index, keys ) {
+                    self.addSpecialKeys( [ type, keys ] );
                 });
             }
 
-            // Check if obj is really an object
-            // @link http://stackoverflow.com/a/16608045
-            if ( ( ! obj ) && ( obj.constructor !== Object ) ) {
-                return "Error -> The second argument is not an Object!";
+            if ( ( type !== "add" && type !== "remove" ) || !$.isPlainObject( obj ) ) {
+                return "Error -> Invalid special keys";
             }
 
-            for ( value in obj ) {
-                if ( obj.hasOwnProperty( value ) ) {
-                    // @link stackoverflow.com/a/3885844
-                    if ( obj[ value ] === +obj[ value ] && obj[ value ] === ( obj[ value ]|0 ) ) {
-                        $.extend( to_add, obj );
-                    }
+            Object.keys( obj ).forEach(function( name ) {
+                var value = obj[ name ];
+                if ( ( typeof value === "number" || typeof value === "string" ) && !( name in self.keys[ type ] ) ) {
+                    self.keys[ type ][ name ] = value;
                 }
-            }
-
-            self.keys[ type ] = $.extend( {}, to_add, self.keys[ type ] );
+            });
 
             return self.keys[ type ];
         },
@@ -307,16 +235,13 @@
          * @return boolean
          */
         destroy: function() {
-            // console.log( 'destroy' );
-
-            // Removing the type-zone
-            this.$elem.find( "." + this.config[ "type-zone-class" ] ).remove();
-
-            // Removing all tags
-            this.$elem.find( "." + this.config[ "tag-class" ] ).remove();
-
-            // Destroy tag-box parameters
-            this.$elem.data( "tag-box", null );
+            this.$elem.off( "click.tagging", this.focusOnClick );
+            this.$type_zone.remove();
+            this.tags.forEach(function( tag ) {
+                tag.remove();
+            });
+            this.tags = [];
+            this.$elem.removeData( "tag-box" );
 
             // Exit with success
             return true;
@@ -328,10 +253,6 @@
          * @return $_obj       The type_zone itself
          */
         emptyInput: function() {
-            // console.log( 'emptyInput' );
-
-            this.focusInput();
-
             return this.valInput( "" );
         },
 
@@ -343,7 +264,7 @@
         focusInput: function() {
             // console.log( 'focusInput' );
 
-            return this.$type_zone.focus();
+            return this.$type_zone.trigger( "focus" );
         },
 
         /**
@@ -365,7 +286,7 @@
                 data_option = this.$elem.data( key );
 
                 // Checking if it is not undefined
-                if ( data_option /*!= null*/ ) {
+                if ( data_option !== undefined ) {
 
                     // Saving in data_options object
                     data_options[ key ] = data_option;
@@ -433,7 +354,7 @@
         init: function() {
             // console.log( 'init' );
 
-            var init_text, self, text;
+            var init_text, self;
 
             self = this;
 
@@ -446,10 +367,10 @@
             // Empty the original div
             self.$elem.empty();
 
-            // Create the type_zone input using custom class and contenteditable attribute
+            // Create the type zone
             self.$type_zone = $( document.createElement( "input" ) )
                              .addClass( self.config[ "type-zone-class" ] )
-                             .attr( "contenteditable", true );
+                             .attr( "placeholder", self.config.placeholder );
 
             // Adding tagging and editable class and appending the type zone
             self.$elem
@@ -457,132 +378,22 @@
                 .addClass( self.config[ "tag-box-editable-class" ] )
                 .append( self.$type_zone );
 
-            // Keydown event listener on tag box type_zone
-            self.$type_zone.keydown(function( e ) {
-                var key, index, l, pressed_key, all_keys,
-                    forbidden_chars, actual_text,
-                    callback_f, callback_t;
-
-                all_keys = self.getSpecialKeys();
-
-                // Forbidden Chars shortcut
-                forbidden_chars = self.config[ "forbidden-chars" ];
-
-                // Actual text in the type_zone
-                actual_text     = self.valInput();
-
-                // The pressed key
-                //pressed_key     = e.which;
-                pressed_key     = e.key;
-                //console.log( pressed_key );
-
-                // For in loop to look to Remove Keys
-                if ( ! actual_text ) {
-
-                    for ( key in all_keys ) {
-
-                        // Some special key
-                        if ( pressed_key === all_keys[ key ] ) {
-
-                            // Enter or comma or spacebar - We cannot add an empty tag
-                            if ( self.keys.add[ key ] /*!= null*/ ) {
-
-                                // Prevent Default
-                                e.preventDefault();
-
-                                // Exit with 'true'
-                                return true;
-                            }
-
-                            // Backspace or Del
-                            if ( self.keys.remove[ key ] /*!= null*/ ) {
-
-                                // Checking if it enabled
-                                if ( ! self.config[ "no-" + key ] ) {
-
-                                    // Prevent Default
-                                    e.preventDefault();
-
-                                    return self.remove();
-
-                                }
-                            }
-                        }
-                    }
-                } else {
-
-                    // For loop to remove Forbidden Chars from Text
-                    l = forbidden_chars.length;
-                    while ( l-- ) {
-
-                        // Looking for a forbidden char
-                        index = actual_text.indexOf( forbidden_chars[ l ] );
-
-                        // There is a forbidden text
-                        if ( index >= 0 ) {
-
-                            // Prevent Default
-                            e.preventDefault();
-
-                            // Removing Forbidden Char
-                            actual_text = actual_text.replace( forbidden_chars[ l ], "" );
-
-                            // Update type_zone text
-                            self.focusInput();
-                            self.valInput( actual_text );
-
-                            // Renaiming
-                            callback_f = self.config[ "forbidden-chars-callback" ];
-                            callback_t = self.config[ "forbidden-chars-text" ];
-
-                            // Remove the duplicate
-                            return self.throwError( callback_f, callback_t, forbidden_chars[ l ] );
-                        }
-                    }
-
-                    // For in to look in Add Keys
-                    for ( key in self.keys.add ) {
-
-                        // Enter or comma or spacebar if enabled
-                        if ( pressed_key === self.keys.add[ key ] ) {
-
-                            if ( ! self.config[ "no-" + key ] ) {
-
-                                // Prevent Default
-                                e.preventDefault();
-
-                                // Adding tag with no text
-                                return self.add();
-                            }
-                        }
-                    }
-                }
-
-                // Exit with success
-                return true;
+            self.$type_zone.on( "keydown", function( event ) {
+                self.keydown( event );
             });
 
-            // Add tag on a click away from the type_zone
             if ( self.config[ "tag-on-blur" ] ) {
-                self.$type_zone.focusout(function() {
-
-                    // Get text from current input box
-                    text = self.valInput();
-
-                    // If text is empty, then continue focusout
-                    if ( ! text || ! text.length ) {
-                        return false;
+                self.$type_zone.on( "focusout", function() {
+                    if ( self.valInput() ) {
+                        self.add();
                     }
-
-                    // Otherwise add the tag first
-                    return self.add();
                 });
             }
 
-            // On click, we focus the type_zone
-            self.$elem.on( "click", function() {
+            self.focusOnClick = function() {
                 self.focusInput();
-            });
+            };
+            self.$elem.on( "click.tagging", self.focusOnClick );
 
             // Refresh tag box using refresh public method with a text
             self.refresh( init_text );
@@ -591,109 +402,87 @@
             return self;
         },
 
-        /**
-         * Remove and insert all tag
-         *
-         * @param  string  text String with all tags (if null, simply we call getTags method)
-         * @return boolean
-         */
+        keydown: function( event ) {
+            var name, key,
+                input = this.valInput(),
+                code = event.which || event.keyCode,
+                pressed = event.key || legacyKeys[ code ],
+                forbidden = this.config[ "forbidden-chars" ],
+                keys = input ? this.keys.add : this.getSpecialKeys();
+
+            if ( event.isComposing || ( event.originalEvent && event.originalEvent.isComposing ) || code === 229 ) {
+                return;
+            }
+
+            // A configured delimiter takes precedence over a forbidden character.
+            for ( name in keys ) {
+                key = keys[ name ];
+                if ( key === ( typeof key === "number" ? code : pressed ) && !this.config[ "no-" + name ] ) {
+                    event.preventDefault();
+                    if ( input ) {
+                        this.add();
+                    } else if ( name in this.keys.remove ) {
+                        this.remove();
+                    }
+                    return;
+                }
+            }
+
+            if ( forbidden.indexOf( pressed ) >= 0 ) {
+                event.preventDefault();
+                this.rejectTag( "forbidden-chars", pressed );
+            }
+        },
+
+        // Re-add existing tags without splitting tag values containing the separator.
         refresh: function( text ) {
-            // console.log( 'refresh' );
-
-            var self, separator;
-
-            self = this;
-            separator = self.config[ "pre-tags-separator" ];
-
-            text = text || self.getTags().join( separator );
-
-            self.reset();
-
-            // Adding text present on type_zone as tag on first call
-            $.each( text.split( separator ), function() {
-                self.add( this + "" );
-            });
-
+            var tags = text == null ? this.getTags() : text.split( this.config[ "pre-tags-separator" ] );
+            this.reset();
+            this.add( tags, text == null );
             return true;
         },
 
         /**
-         * Remove last tag in tag box's type_zone or a specified one.
-         *
-         * @param  string|$_obj         The text of tag to remove or the $_obj of itself.
-         * @return string|$_obj         An error if the tag is not found, or the $_obj of removed tag.
+         * Remove the last tag, a tag with matching text, or a specific tag element.
          */
-        remove: function( $tag ) {
-            // console.log( 'remove' );
+        remove: function( target ) {
+            var self = this, $tag, text, index;
 
-            var self, text, l;
-
-            self = this;
-
-            // If $tag is an array, call remove on each element
-            if ( $.isArray( $tag ) ) {
-                // Adding text present on type_zone as tag on first call
-                return $.each( $tag, function() {
-                    self.remove( this + "" );
+            if ( Array.isArray( target ) ) {
+                return $.each( target.slice(), function( i, tag ) {
+                    self.remove( tag );
                 });
             }
 
-            // If $tag is a string, we must find the $_obj of the tag
-            if ( typeof $tag === "string" ) {
-
-                // Renaiming
-                text = $tag;
-
-                // Retrieving the $_obj of the tag
-                $tag = self.$elem.find( "input[value=\"" + text + "\"]" ).parent();
-
-                // If nothing is found, return an error
-                if ( ! $tag.length ) {
-                    return "Error -> Tag not found";
-                }
-            }
-
-            // Not specified any tags
-            if ( ! $tag ) {
-
-                if ( ! self.tags.length ) {
-                    return "Error -> Tag not found";
-                }
-
-                // Retrieving the last
-                $tag = self.tags.pop();
-
+            if ( target == null ) {
+                index = self.tags.length - 1;
             } else {
-
-                // Iterate the tags array and removing the specified tags
-                l = self.tags.length;
-                while ( l-- ) {
-                    // Confront the content of $tag and the tags array
-                    if ( self.tags[ l ][0].innerHTML === $tag[0].innerHTML ) {
-                        // Removing definitively
-                        self.tags.splice( l, 1 );
+                // Compare tags directly so punctuation never needs selector escaping.
+                if ( typeof target === "string" ) {
+                    target = self.normalize( target );
+                }
+                for ( index = 0; index < self.tags.length; index++ ) {
+                    $tag = self.tags[ index ];
+                    if ( typeof target === "string" ? $tag.pure_text === target : $tag[ 0 ] === target[ 0 ] ) {
+                        break;
                     }
                 }
             }
 
-            // Getting text if not alredy setted
-            text = text || $tag.pure_text;
+            if ( !self.tags[ index ] ) {
+                return "Error -> Tag not found";
+            }
 
-            // Removing last tag
+            $tag = self.tags.splice( index, 1 )[ 0 ];
+            text = $tag.pure_text;
             $tag.remove();
 
-            // If you want to change the text when a tag is deleted
             if ( self.config[ "edit-on-delete" ] ) {
-
-                // Empting input
-                self.emptyInput();
-
-                // Set the new text
-                self.valInput( $tag.pure_text );
+                self.valInput( text );
             }
 
             // Show the type zone if we no longer have a maximum number of tags
-            if ( self.config[ "tags-limit" ] > 0 && self.$type_zone.not( ":visible" ) && self.tags.length < self.config[ "tags-limit" ] ) {
+            if ( self.config[ "tags-limit" ] > 0 && self.tags.length < self.config[ "tags-limit" ] ) {
 
                 // Add editable class for css targeting
                 self.$elem.addClass( self.config[ "tag-box-editable-class" ] );
@@ -712,7 +501,7 @@
         /**
          * Alias of reset
          *
-         * @return array  All removed tags
+         * @return array  Empty tag list
          */
         removeAll: function() {
             // console.log( 'removeAll' );
@@ -720,40 +509,25 @@
             return this.reset();
         },
 
-        /**
-         * Remove a special keys
-         *
-         * @param  array  arr  Array like ['type', key_code], where 'type' is 'add' or 'remove', key_code is the key number
-         * @return obj         Actually 'type'_key (add_key or remove_key).
-         */
         removeSpecialKeys: function( arr ) {
-            // console.log( 'removeSpecialKeys' );
+            var self = this, type = arr[ 0 ], key = arr[ 1 ];
 
-            var self, value, to_add, key_code, type;
-
-            self     = this;
-            type     = arr[0];
-            key_code = arr[1];
-            to_add   = {};
-
-            // If key_code is an array, call removeSpecialKeys on each element
-            if ( $.isArray( key_code ) ) {
-                return $.each( key_code, function() {
-                    self.removeSpecialKeys( [ type, this ] );
+            if ( Array.isArray( key ) ) {
+                return $.each( key, function( i, value ) {
+                    self.removeSpecialKeys( [ type, value ] );
                 });
             }
 
-            // Iterate proper array
-            for ( value in self.keys[ type ] ) {
-                if ( self.keys[ type ].hasOwnProperty( value ) ) {
-
-                    // If the key_code is equal to the actual key_code
-                    if ( self.keys[ type ][ value ] === key_code ) {
-                        // Set to undefined the property
-                        self.keys[ type ][ value ] = undefined;
-                    }
-                }
+            if ( type !== "add" && type !== "remove" ) {
+                return "Error -> Invalid special keys";
             }
+
+            Object.keys( self.keys[ type ] ).forEach(function( name ) {
+                var value = self.keys[ type ][ name ];
+                if ( value === key || ( typeof key === "number" && value === legacyKeys[ key ] ) ) {
+                    delete self.keys[ type ][ name ];
+                }
+            });
 
             return self.keys[ type ];
         },
@@ -761,19 +535,23 @@
         /**
          * Remove all tags from tag box's type_zone
          *
-         * @return array  All removed tags
+         * @return array  Empty tag list
          */
         reset: function() {
             // console.log( 'reset' );
 
             while ( this.tags.length ) {
-                this.remove( this.tags[ this.tags.length ] );
+                this.remove();
             }
 
             this.emptyInput();
 
             return this.tags;
 
+        },
+
+        rejectTag: function( rule, text ) {
+            return this.throwError( this.config[ rule + "-callback" ], this.config[ rule + "-text" ], text );
         },
 
         /**
@@ -785,7 +563,9 @@
          * @return function
          */
         throwError: function( callback_f, callback_t, tag_text ) {
-            // Calling the callback with t as th
+            if ( typeof callback_f !== "function" ) {
+                return false;
+            }
             return callback_f( [ callback_t + " '" + tag_text + "'." ] );
         },
 
@@ -835,12 +615,16 @@
 
                 results.push( tagging.$elem );
 
+            } else if ( typeof arg1 !== "string" || arg1 === "init" ) {
+
+                results.push( tagging.$elem );
+
             } else {
 
                 // Invoke function on existing tags input
                 val = tagging[ arg1 ]( arg2 );
 
-                if ( val /*!= null*/ ) {
+                if ( val != null ) {
                     results.push( val );
                 }
             }
@@ -855,12 +639,3 @@
     };
 
 })( window.jQuery, window, document );
-
-// jQuery on Ready example
-// (function( $, window, document, undefined ) {
-//     $( document ).ready(function() {
-//         var t = $( ".tagging-js" ).tagging();
-//         t[0].addClass( "form-control" );
-//         // console.log( t[0] );
-//     });
-// })( window.jQuery, window, document );
