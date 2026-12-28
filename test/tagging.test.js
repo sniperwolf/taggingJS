@@ -325,6 +325,39 @@ async function restoreAcireale(page, field) {
     await page.getByRole("option", { name: "Acireale", exact: true }).click();
 }
 
+it("keeps long Classic tags readable at 320px in the playground and Pen", async t => {
+    for (const pen of [false, true]) {
+        const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 720 } });
+        t.after(() => page.close());
+        if (pen) await page.setContent(require("../extra/codepen/preview")());
+        else await page.goto(pathToFileURL("example/extras.html").href);
+        const field = page.locator("#city");
+        const text = "A".repeat(65);
+        await field.fill(text);
+        await field.press("Enter");
+        if (pen) await page.locator("#theme").selectOption("classic");
+        else await page.getByRole("radio", { name: "Classic" }).check();
+
+        const tag = page.locator("#cities .tag").filter({ hasText: text });
+        assert.ok(await tag.evaluate(el => [el, el.parentElement, document.documentElement]
+            .every(node => node.scrollWidth <= node.clientWidth)), "Classic tag overflows");
+        for (const part of [tag, tag.locator("span")]) {
+            const [color, backgroundColor] = await part.evaluate(el => {
+                const style = getComputedStyle(el);
+                return [style.color, style.backgroundColor];
+            });
+            assert.equal(color, "rgb(255, 255, 255)");
+            assert.match(backgroundColor, /^rgb\(/);
+            const [r, g, b] = backgroundColor.match(/\d+/g).map(channel => {
+                const c = Number(channel) / 255;
+                return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            });
+            const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            assert.ok(1.05 / (luminance + 0.05) >= 4.5, "Insufficient contrast against " + backgroundColor);
+        }
+    }
+});
+
 it("keeps the playground functional offline, with only AJAX disabled", async t => {
     const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 760 } });
     t.after(() => page.close());

@@ -38,7 +38,14 @@ h1 { font-size: clamp(24px, 6vw, 38px); line-height: 1.15; letter-spacing: -.045
 p { margin-top: 7px; }
 #cities { clear: both; margin-top: 22px; }
 .type-zone { font: inherit; max-width: 100%; }
-#cities[data-theme=classic] .tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+#cities[data-theme=classic] > .tag {
+	background: #ba5204;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+#cities[data-theme=classic] .tag span { background: #963f06; }
+#cities[data-theme=classic] .tag-i:hover { color: white; }
 .result {
 	align-items: baseline;
 	flex-wrap: wrap;
