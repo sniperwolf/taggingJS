@@ -15,11 +15,15 @@ npm run check
 - Run `npm run check` to check the manifests and the minified file, then run
   the browser suite. The tests use local jQuery files and require no server.
 - Run `npm run test:legacy` with the local Git tag `v1.3.3` present. It compares
-  the same interactions in both releases using jQuery 3.7.1. To compare with
-  a different local jQuery 1.x, 2.x or 3.x file, pass its path after `--`.
+  the same interactions in both releases using jQuery 3.7.1. It also checks
+  the classic editor's size and pixels at rest, on hover and after adding a
+  tag at five viewport widths between 320 and 1280 px.
+  To compare with a different local jQuery 1.x, 2.x or 3.x file, pass its
+  path after `--`.
 - For WebKit, run `npx playwright install webkit` and `BROWSER=webkit npm test`.
   On Linux use Playwright's `--with-deps` installer option if needed.
-- Open `example/index.html` locally for a manual form check.
+- Open `example/index.html` locally for the classic demo and `example/form.html`
+  to check the submitted values. Both demos work offline after installation.
 
 Keep the public API stable. Use the existing jQuery style, four spaces in JavaScript
 and Conventional Commits. Describe the affected behavior and the tests you ran.

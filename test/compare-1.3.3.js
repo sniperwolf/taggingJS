@@ -131,9 +131,62 @@ function legacyCases() {
     return results;
 }
 
+// Compare the two editors in the same classic layout, without storing platform-specific PNGs.
+async function classicDemo(browser, jquery, original) {
+    const page = await browser.newPage({ offline: true });
+    const assets = {
+        "/example/index.html": "example/index.html",
+        "/example/screen.css": "example/screen.css",
+        "/example/fonts/pt-sans.woff2": "example/fonts/pt-sans.woff2",
+        "/example/fonts/glyphicons.woff": "example/fonts/glyphicons.woff",
+        "/node_modules/jquery/dist/jquery.min.js": jquery,
+        "/example/tag-basic-style.css": "example/tag-basic-style.css",
+        "/tagging.js": "tagging.js"
+    };
+    try {
+        await page.route("http://demo.test/**", route => {
+            const path = assets[new URL(route.request().url()).pathname];
+            if (original && (path === "tagging.js" || path === "example/tag-basic-style.css")) {
+                const body = execFileSync("git", ["show", "v1.3.3:" + path]);
+                return route.fulfill({ body, contentType: path.endsWith(".js") ? "text/javascript" : "text/css" });
+            }
+            return path ? route.fulfill({ path }) : route.abort();
+        });
+        const samples = [];
+        for (const width of [320, 360, 768, 1024, 1280]) {
+            await page.setViewportSize({ width, height: 1100 });
+            await page.goto("http://demo.test/example/index.html");
+            await page.evaluate(async () => {
+                document.activeElement.blur();
+                await document.fonts.ready;
+            });
+            await page.mouse.move(0, 0);
+            const panel = page.locator(".well");
+            const box = await page.locator(".tagging").boundingBox();
+            const tag = await page.locator(".tag").first().boundingBox();
+            const rest = await panel.screenshot();
+            await page.mouse.move(tag.x + tag.width - 10, tag.y + tag.height / 2);
+            assert.ok(await page.locator(".tag-i").first().evaluate(node => node.matches(":hover")));
+            const hover = await panel.screenshot();
+            await page.mouse.move(0, 0);
+            const field = page.locator(".type-zone");
+            await field.fill("Test");
+            await field.press("Enter");
+            await field.blur();
+            assert.equal(await page.locator(".tag").count(), 3);
+            samples.push({ width, box, rest, hover, add: await panel.screenshot() });
+        }
+        return samples;
+    } finally {
+        await page.close();
+    }
+}
+
 async function compare() {
     const engine = playwright[process.env.BROWSER || "chromium"];
-    const browser = await engine.launch();
+    // Repaint rounded borders in full so partial repaints cannot alter edge pixels.
+    const args = engine.name() === "chromium" ? ["--disable-partial-raster"] : [];
+    const browser = await engine.launch({ args });
     const jquery = process.argv[2] || "node_modules/jquery371/dist/jquery.min.js";
     async function run(content) {
         const page = await browser.newPage({ offline: true });
@@ -152,6 +205,15 @@ async function compare() {
             const actual = await run(readFileSync(file, "utf8"));
             assert.deepEqual(actual, expected);
             console.log(engine.name(), jquery, file, Object.keys(expected).length, "cases match v1.3.3");
+        }
+        const original = await classicDemo(browser, jquery, true);
+        const current = await classicDemo(browser, jquery, false);
+        for (const [i, sample] of current.entries()) {
+            assert.deepEqual(sample.box, original[i].box);
+            for (const state of ["rest", "hover", "add"]) {
+                assert.ok(sample[state].equals(original[i][state]), sample.width + "px " + state + " differs from v1.3.3");
+            }
+            console.log(engine.name(), sample.width + "px", "classic demo matches v1.3.3 at rest, on hover and after adding a tag");
         }
     } finally {
         await browser.close();

@@ -38,9 +38,12 @@ With the defaults, press Enter, comma or Space to add a tag. Moving focus away
 also commits the draft. Backspace and Delete remove the last tag when the field
 is empty. The example disables Space as a separator to allow multi-word topics.
 
-For a working example, run `npm ci` in the repository and open
-[example/index.html](https://github.com/sniperwolf/taggingJS/blob/master/example/index.html)
-locally. The preview shows the values your browser would submit.
+Run `npm ci --ignore-scripts` in the repository, then open either example offline.
+The [classic demo](https://github.com/sniperwolf/taggingJS/blob/master/example/index.html)
+keeps the 1.3.3 layout and the [form example](https://github.com/sniperwolf/taggingJS/blob/master/example/form.html)
+shows the values your browser would submit.
+The public [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ) and
+[GitHub Pages](https://sniperwolf.github.io/taggingJS/) demos use older dependencies.
 
 If you see `tagging is not a function`, check that both scripts loaded in order
 and that a second copy of jQuery did not replace the first. After loading,

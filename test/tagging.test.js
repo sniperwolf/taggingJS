@@ -281,10 +281,33 @@ for (const jquery of ["jquery371", "jquery3", "jquery"]) {
     }
 }
 
-it("loads the offline example and updates the form preview", async () => {
+it("loads the classic demo offline with its fonts, tag names and keyboard controls", async () => {
     const page = await browser.newPage({ offline: true });
     try {
         await page.goto(pathToFileURL("example/index.html").href);
+        const fonts = await page.evaluate(async () => {
+            await document.fonts.ready;
+            return Array.from(document.fonts, font => font.status);
+        });
+        assert.deepEqual(fonts, ["loaded", "loaded"]);
+        const fields = page.locator('input[name="taggone[]"]');
+        const values = () => fields.evaluateAll(nodes => nodes.map(field => field.value));
+        assert.deepEqual(await values(), ["preexisting-tag", "another-tag"]);
+        const input = page.getByLabel("Tag", { exact: true });
+        await input.fill("Demo");
+        await input.press("Enter");
+        assert.deepEqual(await values(), ["preexisting-tag", "another-tag", "demo"]);
+        await page.locator(".tag-i").last().press("Enter");
+        assert.deepEqual(await values(), ["preexisting-tag", "another-tag"]);
+    } finally {
+        await page.close();
+    }
+});
+
+it("loads the offline example and updates the form preview", async () => {
+    const page = await browser.newPage({ offline: true });
+    try {
+        await page.goto(pathToFileURL("example/form.html").href);
         const input = page.getByLabel("Tags", { exact: true });
         await input.fill("Demo");
         await input.press("Enter");

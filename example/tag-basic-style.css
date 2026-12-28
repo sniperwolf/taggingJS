@@ -30,13 +30,13 @@
 }
 
 .tag .tag-i {
-	align-items: center;
+	/* Keep the 1.x glyph position inside a full-height click target. */
+	box-sizing: border-box;
 	color: white;
 	cursor: pointer;
-	display: flex;
 	font-size: 1.3em;
-	justify-content: center;
-	line-height: 1;
+	line-height: 0.1em;
+	padding: 0.7em 5px 0;
 	position: absolute;
 	right: 0;
 	top: 0;
