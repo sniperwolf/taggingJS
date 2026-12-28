@@ -5,6 +5,8 @@
 [![Monthly downloads](https://img.shields.io/npm/dm/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
 
+## jQuery plugin to tagging like a charm!
+
 A small jQuery plugin that turns a container into a tag editor. Each tag adds a
 hidden input to the surrounding form. The plugin works without a server or a build step.
 

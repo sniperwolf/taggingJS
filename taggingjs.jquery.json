@@ -1,7 +1,7 @@
 {
     "name": "taggingjs",
     "title": "taggingJS",
-    "description": "A jQuery tag input with keyboard controls, validation and form fields.",
+    "description": "jQuery plugin to tagging like a charm!",
     "keywords": [
         "tags",
         "input",

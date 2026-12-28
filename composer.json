@@ -1,6 +1,6 @@
 {
   "name": "sniperwolf/taggingjs",
-  "description": "A jQuery tag input with keyboard controls, validation and form fields.",
+  "description": "jQuery plugin to tagging like a charm!",
   "type": "library",
   "license": "MIT",
   "homepage": "https://github.com/sniperwolf/taggingJS",
