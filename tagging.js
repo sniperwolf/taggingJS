@@ -1,4 +1,4 @@
-// taggingJS v2.1.0
+// taggingJS v2.1.1
 
 // Copyright (c) 2014 Fabrizio Fallico
 

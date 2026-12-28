@@ -9,15 +9,20 @@
         }
 
         var field = editor.$type_zone,
+            box = editor.$elem,
             id = "tagging-options-" + ++count,
             list = $( "<div>" ).attr({ id: id, role: "listbox", "aria-label": "Suggestions" })
-                .addClass( "tagging-suggestions" ).hide().appendTo( editor.$elem ),
-            minimum = editor.$elem.data( "suggestions-min-length" ) || source.minLength ||
+                .addClass( "tagging-suggestions" ).hide().appendTo( box ),
+            // The live region must stay accessible after the list is hidden.
+            status = $( "<span>" ).attr( "role", "status" )
+                .css({ position: "fixed", clipPath: "inset(50%)" }).appendTo( box ),
+            minimum = box.data( "suggestions-min-length" ) || source.minLength ||
                 editor.config[ "suggestions-min-length" ] || 1,
             active = -1, timer, request;
 
         function close() {
             clearTimeout( timer );
+            status.empty();
             if ( request ) {
                 request.abort();
                 request = null;
@@ -83,7 +88,7 @@
 
         // A programmatic change (including reset) invalidates the displayed choices too.
         editor.onDraftChange = close;
-        editor.$elem.on( "add:after remove:after", close );
+        box.on( "add:after remove:after", close );
         field.attr({ role: "combobox", "aria-controls": id, "aria-autocomplete": "list",
             "aria-expanded": "false", autocomplete: "off" })
             .on( "blur compositionstart", close )
@@ -94,8 +99,8 @@
             })
             .on( "tagging:destroy", function() {
                 close();
-                list.remove();
-                editor.$elem.off( "add:after remove:after", close );
+                list.add( status ).remove();
+                box.off( "add:after remove:after", close );
             })
             .on( "keydown", function( event ) {
                 var key = event.key, options = list.children(), n = options.length;
@@ -107,6 +112,7 @@
                     if ( !n ) {
                         return;
                     }
+                    status.text( "Suggestions closed" );
                 } else if ( !n ) {
                     return;
                 } else if ( key === "ArrowDown" || key === "ArrowUp" ) {
