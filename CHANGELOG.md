@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.0
 
 - Add four optional CSS themes for individual editors ([#2](https://github.com/sniperwolf/taggingJS/issues/2)).
 - Copy all tags and paste lists with the optional clipboard module ([#7](https://github.com/sniperwolf/taggingJS/issues/7)).

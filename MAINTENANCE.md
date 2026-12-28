@@ -1,6 +1,6 @@
 # Maintenance
 
-## 2.1.0 in development
+## 2.1.0
 
 The [playground](example/extras.html) covers themes (#2), clipboard actions (#7)
 and suggestions (#9, #31). Suggestions use built-in browser APIs. Check whether
@@ -61,7 +61,7 @@ running package scripts yielded 22 npm audit findings in development dependencie
 (7 critical, 8 high, 6 moderate, 1 low). The new lockfile returned zero on the
 review date. These counts reflect known dependency advisories at that time.
 
-## Distribution after 2.0.0
+## Distribution
 
 | Channel | Maintenance notes |
 | --- | --- |
