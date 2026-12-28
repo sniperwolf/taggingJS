@@ -30,9 +30,9 @@
     ],
     "bugs": "https://github.com/sniperwolf/taggingJS/issues",
     "homepage": "https://github.com/sniperwolf/taggingJS",
-    "demo": "https://github.com/sniperwolf/taggingJS/tree/master/example",
+    "demo": "https://sniperwolf.github.io/taggingJS/",
     "docs": "https://github.com/sniperwolf/taggingJS/blob/master/README.md",
-    "download": "https://github.com/sniperwolf/taggingJS/blob/master/tagging.min.js",
+    "download": "https://github.com/sniperwolf/taggingJS/releases/download/v2.0.0/tagging.min.js",
     "dependencies": {
         "jquery": ">=3.7.1 <5"
     }
