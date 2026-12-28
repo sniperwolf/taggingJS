@@ -21,7 +21,20 @@
 // THE SOFTWARE.
 (function( $, window, document, undefined ) {
 
-    var legacyKeys = { 8: "Backspace", 13: "Enter", 32: " ", 46: "Delete", 188: "," };
+    var keyNames = { 8: "Backspace", 9: "Tab", 13: "Enter", 32: " ", 46: "Delete", 188: "," };
+
+    function keyValue( key ) {
+        return typeof key === "number" && keyNames[ key ] ? keyNames[ key ] : key;
+    }
+
+    // Decode character references in display options only. Never parse a tag as HTML.
+    function label( value ) {
+        return String( value == null ? "" : value ).replace( /&(?:#\d+|#x[\da-f]+|[a-z][\da-z]+);/gi, function( entity ) {
+            var decoder = document.createElement( "textarea" );
+            decoder.innerHTML = entity;
+            return decoder.value;
+        });
+    }
 
     /**
      * taggingJS Constructor
@@ -45,15 +58,15 @@
         keys: {
             // Special keys to add a tag
             add: {
-                comma:    ",",
-                enter:    "Enter",
-                spacebar: " "
+                comma:    188,
+                enter:    13,
+                spacebar: 32
             },
 
             // Special keys to remove last tag
             remove: {
-                del: "Delete",
-                backspace: "Backspace"
+                del: 46,
+                backspace: 8
             }
         },
 
@@ -95,6 +108,7 @@
 
         // Use the same comparison for configured words and incoming tags.
         normalize: function( text ) {
+            text = String( text );
             return this.config[ "case-sensitive" ] ? text : text.toLowerCase();
         },
 
@@ -114,9 +128,9 @@
                 });
             }
 
-            if ( text == null ) {
+            if ( text == null || text === "" ) {
                 text = self.valInput();
-                self.emptyInput();
+                self.valInput( "" );
 
                 // Pasting and then leaving the field can skip keydown entirely.
                 for ( l = 0; l < characters.length; l++ ) {
@@ -171,11 +185,19 @@
                 .val( text )
                 .appendTo( $tag );
 
-            $( document.createElement( "button" ) )
-                .attr( "type", "button" )
+            // Retain the 1.x selector and support both keyboard activation keys.
+            $( document.createElement( "a" ) )
+                .attr( "role", "button" )
+                .attr( "tabindex", "0" )
                 .attr( "aria-label", "Remove " + text )
                 .addClass( config[ "close-class" ] )
-                .text( config[ "close-char" ] === "&times;" ? "×" : config[ "close-char" ] )
+                .text( config[ "close-char" ] )
+                .on( "keydown", function( event ) {
+                    if ( event.key === "Enter" || event.key === " " || event.which === 13 || event.which === 32 ) {
+                        event.preventDefault();
+                        $( this ).trigger( "click" );
+                    }
+                })
                 .on( "click", function() {
                     self.remove( $tag );
                 })
@@ -253,6 +275,7 @@
          * @return $_obj       The type_zone itself
          */
         emptyInput: function() {
+            this.focusInput();
             return this.valInput( "" );
         },
 
@@ -360,6 +383,11 @@
 
             // Getting all data Parameters to fully customize the single tag box selecteds
             self.config = $.extend( {}, self.defaults, self.options, self.getDataOptions() );
+            self.config[ "tag-char" ] = label( self.config[ "tag-char" ] );
+            self.config[ "close-char" ] = label( self.config[ "close-char" ] );
+            self.config[ "forbidden-chars" ] = self.config[ "forbidden-chars" ] || [];
+            self.config[ "forbidden-words" ] = self.config[ "forbidden-words" ] || [];
+            self.config[ "allowed-words" ] = self.config[ "allowed-words" ] || [];
 
             // Pre-existent text
             init_text = self.$elem.text();
@@ -370,6 +398,7 @@
             // Create the type zone
             self.$type_zone = $( document.createElement( "input" ) )
                              .addClass( self.config[ "type-zone-class" ] )
+                             .attr( "contenteditable", "true" )
                              .attr( "placeholder", self.config.placeholder );
 
             // Adding tagging and editable class and appending the type zone
@@ -406,7 +435,7 @@
             var name, key,
                 input = this.valInput(),
                 code = event.which || event.keyCode,
-                pressed = event.key || legacyKeys[ code ],
+                pressed = event.key || ( event.originalEvent && event.originalEvent.key ) || keyNames[ code ],
                 forbidden = this.config[ "forbidden-chars" ],
                 keys = input ? this.keys.add : this.getSpecialKeys();
 
@@ -416,8 +445,18 @@
 
             // A configured delimiter takes precedence over a forbidden character.
             for ( name in keys ) {
-                key = keys[ name ];
-                if ( key === ( typeof key === "number" ? code : pressed ) && !this.config[ "no-" + name ] ) {
+                // Keep numeric public key maps, but honor the active keyboard layout.
+                key = keyValue( keys[ name ] );
+                if ( key !== ( typeof key === "number" ? code : pressed ) ) {
+                    continue;
+                }
+                if ( !input && name in this.keys.add ) {
+                    if ( pressed !== "Tab" ) {
+                        event.preventDefault();
+                    }
+                    return;
+                }
+                if ( !this.config[ "no-" + name ] ) {
                     event.preventDefault();
                     if ( input ) {
                         this.add();
@@ -436,17 +475,17 @@
 
         // Re-add existing tags without splitting tag values containing the separator.
         refresh: function( text ) {
-            var tags = text == null ? this.getTags() : text.split( this.config[ "pre-tags-separator" ] );
+            var tags = text ? text.split( this.config[ "pre-tags-separator" ] ) : this.getTags();
             this.reset();
-            this.add( tags, text == null );
+            this.add( tags, !text );
             return true;
         },
 
         /**
-         * Remove the last tag, a tag with matching text, or a specific tag element.
+         * Remove the last tag, all tags with matching text, or a specific element.
          */
-        remove: function( target ) {
-            var self = this, $tag, text, index;
+        remove: function( target, byName ) {
+            var self = this, $tag, text, index, matches;
 
             if ( Array.isArray( target ) ) {
                 return $.each( target.slice(), function( i, tag ) {
@@ -454,16 +493,26 @@
                 });
             }
 
+            // The string API removes all matches without turning them into a new draft.
+            if ( typeof target === "string" ) {
+                text = self.normalize( target );
+                matches = self.tags.filter(function( tag ) {
+                    return tag.pure_text === text;
+                });
+                if ( !matches.length ) {
+                    return "Error -> Tag not found";
+                }
+                return $( matches.map(function( tag ) {
+                    self.remove( tag, true );
+                    return tag[ 0 ];
+                }) );
+            }
+
             if ( target == null ) {
                 index = self.tags.length - 1;
             } else {
-                // Compare tags directly so punctuation never needs selector escaping.
-                if ( typeof target === "string" ) {
-                    target = self.normalize( target );
-                }
                 for ( index = 0; index < self.tags.length; index++ ) {
-                    $tag = self.tags[ index ];
-                    if ( typeof target === "string" ? $tag.pure_text === target : $tag[ 0 ] === target[ 0 ] ) {
+                    if ( self.tags[ index ][ 0 ] === target[ 0 ] ) {
                         break;
                     }
                 }
@@ -477,7 +526,7 @@
             text = $tag.pure_text;
             $tag.remove();
 
-            if ( self.config[ "edit-on-delete" ] ) {
+            if ( !byName && self.config[ "edit-on-delete" ] ) {
                 self.valInput( text );
             }
 
@@ -524,7 +573,7 @@
 
             Object.keys( self.keys[ type ] ).forEach(function( name ) {
                 var value = self.keys[ type ][ name ];
-                if ( value === key || ( typeof key === "number" && value === legacyKeys[ key ] ) ) {
+                if ( keyValue( value ) === keyValue( key ) ) {
                     delete self.keys[ type ][ name ];
                 }
             });
@@ -544,7 +593,7 @@
                 this.remove();
             }
 
-            this.emptyInput();
+            this.valInput( "" );
 
             return this.tags;
 

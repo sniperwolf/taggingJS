@@ -198,8 +198,53 @@ for (const jquery of ["jquery371", "jquery3", "jquery"]) {
                     return [draft, a.tagging("getTags"), input.val(), b.tagging("getSpecialKeys")];
                 });
                 assert.deepEqual(result, ["one", ["one", "two", "three"], "four", {
-                    comma: ",", enter: "Enter", spacebar: " ", del: "Delete", backspace: "Backspace"
+                    comma: 188, enter: 13, spacebar: 32, del: 46, backspace: 8
                 }]);
+            });
+
+            it("commits multi-word tags with a custom Tab without trapping focus", async () => {
+                await page.evaluate(() => {
+                    const box = $("#box");
+                    box.tagging({ "no-spacebar": true });
+                    box.tagging("addSpecialKeys", ["add", { tab: 9 }]);
+                });
+                const input = page.locator(".type-zone");
+                await input.pressSequentially("New York");
+                await input.press("Tab");
+                assert.deepEqual(await page.evaluate(() => [
+                    $("#box").tagging("getTags"), document.activeElement.className
+                ]), [["new york"], "type-zone"]);
+                await input.press("Tab");
+                assert.equal(await page.evaluate(() => document.activeElement.id), "next");
+            });
+
+            it("supports legacy selectors and keyboard removal without interpreting HTML", async () => {
+                await page.evaluate(() => {
+                    $("#box").text("one, two").tagging({
+                        "tag-char": "&pound;", "close-char": "&#10005;", "edit-on-delete": false
+                    });
+                });
+                assert.equal(await page.locator(".tag").first().textContent(), "£ one✕");
+                assert.equal(await page.locator("input.type-zone[contenteditable]").count(), 1);
+                const close = page.locator("a.tag-i[role=button]");
+                assert.equal(await close.count(), 2);
+                await close.first().press("Enter");
+                await close.first().press("Space");
+                assert.deepEqual(await page.evaluate(() => $("#box").tagging("getTags")), []);
+            });
+
+            it("keeps a removed value out of the draft and form on blur", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box").text("one, two, one");
+                    box.tagging({ "no-duplicate": false });
+                    const removed = [];
+                    box.on("remove:after", (_, text) => removed.push(text));
+                    box.tagging("focusInput");
+                    const count = box.tagging("remove", "ONE").length;
+                    $("#next").trigger("focus");
+                    return [count, removed, box.tagging("getTags"), new FormData(document.forms[0]).getAll("tag[]")];
+                });
+                assert.deepEqual(result, [2, ["one", "one"], ["two"], ["two"]]);
             });
 
             it("supports case-sensitive lists, forbidden words and multi-character prefixes", async () => {

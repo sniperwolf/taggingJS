@@ -15,16 +15,16 @@
 ### Upgrading from 1.x
 
 - Load jQuery 3.7.1 or later in the 3.x or 4.x series. Use the latest 4.x release
-  for new projects. The demo and browser tests include jQuery 4.
-- The built-in key maps now expose `KeyboardEvent.key` strings, such as
-  `"Enter"` and `","`. Custom numeric bindings still work. In key handlers,
-  check the actual character to support different keyboard layouts.
-- Tag labels and the prefix are rendered as text. Use characters instead of
-  HTML for custom icons. The default `&times;` remains supported.
-- The removal control is now a keyboard-accessible `button[type=button]`.
-  Use `.tag-i` instead of `a.tag-i` in custom styles and refresh the optional CSS.
+  for new projects. Bower alone also accepts the existing 1.12.4 and 2.2.4 pins
+  for migrations. These versions are [out of support](https://jquery.com/support/).
+- The public key maps keep their 1.3.3 numeric codes. Built-in separators use
+  the typed character when available to support different keyboard layouts.
+- Tag values are plain text. The `tag-char` and `close-char` options accept
+  characters and character references. Use CSS for icons that relied on HTML.
+- The existing `a.tag-i` removal control supports Enter and Space.
+  Removing by name deletes every match. Clicking a control removes only that tag.
 - Use `focusInput` to focus the editor explicitly. A nonzero `tags-limit` also
-  applies to initial text and calls to `add`. Removing by text removes one match.
+  applies to initial text and calls to `add`. Use `reset` to clear all tags.
 - Replace `grunt dist` with `npm run build`. The demo shares the root source file.
 
 ## [1.3.3](https://github.com/sniperwolf/taggingJS/releases/tag/v1.3.3) · 2014-10-24
