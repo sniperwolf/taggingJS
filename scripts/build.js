@@ -10,7 +10,8 @@ async function build() {
     for (const file of ["bower.json", "taggingjs.jquery.json"]) {
         const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
         assert.equal(manifest.version, version, file + " version");
-        assert.equal(manifest.dependencies.jquery, peerDependencies.jquery, file + " jQuery range");
+        const legacyPins = file === "bower.json" ? " || 2.2.4 || 1.12.4" : "";
+        assert.equal(manifest.dependencies.jquery, peerDependencies.jquery + legacyPins, file + " jQuery range");
     }
 
     const { code } = await minify(source);

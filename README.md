@@ -12,6 +12,10 @@ Copy `tagging.min.js` and optionally `example/tag-basic-style.css` to your site.
 Load one copy of jQuery (3.7.1 or later in the 3.x or 4.x series) before the plugin.
 Use a container such as a `div` so taggingJS can insert the input and tags.
 
+For existing Bower projects, the manifest also accepts jQuery 1.12.4 and 2.2.4
+to allow staged upgrades. Both branches are [unsupported by jQuery](https://jquery.com/support/).
+Use the latest 4.x release for new installations.
+
 ```html
 <link rel="stylesheet" href="tag-basic-style.css">
 
@@ -98,10 +102,10 @@ $(".topics").tagging({
 | `forbidden-words` | `[]` | Reject tags containing a listed substring, even if allowed. |
 | `forbidden-chars` | `[".", "_", "?"]` | Block characters in typed and pasted input. Explicit JS values and initial tags bypass this keyboard filter. |
 | `tag-on-blur` | `true` | Add a pending tag when focus leaves the input. |
-| `edit-on-delete` | `true` | Put the removed value back in the input for editing. Set to false to discard it. |
+| `edit-on-delete` | `true` | Put a removed tag back in the input for editing. Removal by name leaves the draft alone. |
 | `no-comma`, `no-enter`, `no-spacebar` | `false` | Disable the corresponding separator. |
 | `no-backspace`, `no-del` | `false` | Disable the corresponding removal key. |
-| `close-char` | `"&times;"` | Removal button text. The default renders as ×. |
+| `close-char` | `"&times;"` | Removal button text. Both this and `tag-char` accept character references such as `&#10005;`. |
 | `tag-box-class`, `tag-box-editable-class` | `"tagging"`, `"editable"` | Container classes. The latter is removed at the limit. |
 | `tag-class`, `close-class`, `type-zone-class` | `"tag"`, `"tag-i"`, `"type-zone"` | Classes for a tag, its removal button and the input. |
 
@@ -128,26 +132,36 @@ Method calls on multiple editors return their results in selection order.
 
 | Method | Argument and behavior |
 | --- | --- |
-| `add` | Add a string, an array of strings, or the current draft when omitted. |
-| `remove` | Remove the last tag, the first matching string, a tag object or an array of targets. Returns `"Error -> Tag not found"` for a missing single tag. |
+| `add` | Add a string or an array of strings. An empty string or omitted argument commits the draft. |
+| `remove` | Remove the last tag, all matches for a string, a specific tag object or an array of targets. Returns `"Error -> Tag not found"` for a missing single tag. |
 | `getTags`, `getTagsObj` | Read the stored strings or the corresponding jQuery objects. |
 | `reset`, `removeAll` | Remove all tags and clear the draft. |
-| `refresh` | Rebuild current tags or replace them with a separated string. |
+| `refresh` | Rebuild current tags when the argument is empty or omitted. Pass a nonempty separated string to replace them. |
 | `valInput` | Get the draft, or set it by passing a string. |
-| `emptyInput`, `focusInput` | Clear the draft or focus the input. |
+| `emptyInput`, `focusInput` | Clear and focus the draft, or just focus it. Use `valInput` with `""` to clear without focusing. |
 | `getDataOptions` | Read the recognized data attributes. |
 | `getSpecialKeys`, `getSpecialKeysD` | Read one key map or separate `add` and `remove` maps. |
 | `addSpecialKeys`, `removeSpecialKeys` | Customize one editor's keys as shown below. |
 | `destroy` | Remove the editor, its fields and its click handler. Call `.tagging()` again to initialize it. |
 
 Use [KeyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key)
-strings for new bindings. Numeric key codes are also accepted.
+strings for new bindings. The built-in maps retain the numeric codes from 1.3.3.
+When Tab is configured as a separator, it commits a draft and still moves focus
+out of an empty field.
 
 ```js
 box.tagging("addSpecialKeys", ["add", { tab: "Tab" }]);
 box.tagging("removeSpecialKeys", ["add", "Tab"]);
 box.tagging("addSpecialKeys", ["remove", { left: 37 }]);
 box.tagging("removeSpecialKeys", ["remove", 37]);
+```
+
+To read a clicked tag without its prefix or close icon, use its form value.
+
+```js
+box.on("click", ".tag", function () {
+    console.log($(this).children("input[type=hidden]").val());
+});
 ```
 
 ## Development

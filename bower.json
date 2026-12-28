@@ -18,6 +18,6 @@
     "taggingjs.jquery.json"
   ],
   "dependencies": {
-    "jquery": ">=3.7.1 <5"
+    "jquery": ">=3.7.1 <5 || 2.2.4 || 1.12.4"
   }
 }
