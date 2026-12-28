@@ -1,4 +1,4 @@
-// taggingJS v2.0.0
+// taggingJS v2.1.0
 
 // Copyright (c) 2014 Fabrizio Fallico
 
@@ -21,7 +21,8 @@
 // THE SOFTWARE.
 (function( $, window, document, undefined ) {
 
-    var keyNames = { 8: "Backspace", 9: "Tab", 13: "Enter", 32: " ", 46: "Delete", 188: "," };
+    var keyNames = { 8: "Backspace", 9: "Tab", 13: "Enter", 32: " ", 46: "Delete", 188: "," },
+        extensions = Object.create( null );
 
     function keyValue( key ) {
         return typeof key === "number" && keyNames[ key ] ? keyNames[ key ] : key;
@@ -172,21 +173,21 @@
             }
 
             // Labels and tag values are plain text, including any markup characters.
-            $tag = $( document.createElement( "div" ) )
+            $tag = $( "<div>" )
                 .addClass( config[ "tag-class" ] )
-                .append( $( document.createElement( "span" ) ).text( prefix ) )
+                .append( $( "<span>" ).text( prefix ) )
                 .append( document.createTextNode( " " + text ) );
 
             // Creating and Appending hidden input
-            $( document.createElement( "input" ) )
+            $( "<input>" )
                 .attr( "type", "hidden" )
                 // custom input name
-                .attr( "name", self.config[ "tags-input-name" ] + "[]" )
+                .attr( "name", config[ "tags-input-name" ] + "[]" )
                 .val( text )
                 .appendTo( $tag );
 
             // Retain the 1.x selector and support both keyboard activation keys.
-            $( document.createElement( "a" ) )
+            $( "<a>" )
                 .attr( "role", "button" )
                 .attr( "tabindex", "0" )
                 .attr( "aria-label", "Remove " + text )
@@ -212,10 +213,10 @@
             self.$type_zone.before( $tag );
 
             // Hide the type zone if we already have a maximum number of tags
-            if ( self.config[ "tags-limit" ] > 0 && self.tags.length >= self.config[ "tags-limit" ] ) {
+            if ( config[ "tags-limit" ] > 0 && self.tags.length >= config[ "tags-limit" ] ) {
 
                 // Remove editable class for css targeting
-                self.$elem.removeClass( self.config[ "tag-box-editable-class" ] );
+                self.$elem.removeClass( config[ "tag-box-editable-class" ] );
 
                 // Hide the type zone
                 self.$type_zone.hide();
@@ -258,6 +259,7 @@
          */
         destroy: function() {
             this.$elem.off( "click.tagging", this.focusOnClick );
+            this.$type_zone.triggerHandler( "tagging:destroy" );
             this.$type_zone.remove();
             this.tags.forEach(function( tag ) {
                 tag.remove();
@@ -344,18 +346,9 @@
          * @return array   All tags as member of strings.
          */
         getTags: function() {
-            // console.log( 'getTags' );
-
-            var all_txt_tags, i, l;
-
-            l = this.tags.length;
-            all_txt_tags = [];
-
-            for ( i = 0; i < l; i += 1 ) {
-                all_txt_tags.push( this.tags[ i ].pure_text );
-            }
-
-            return all_txt_tags;
+            return this.tags.map(function( tag ) {
+                return tag.pure_text;
+            });
         },
 
         /**
@@ -377,17 +370,17 @@
         init: function() {
             // console.log( 'init' );
 
-            var init_text, self;
+            var init_text, self, name, config;
 
             self = this;
 
-            // Getting all data Parameters to fully customize the single tag box selecteds
-            self.config = $.extend( {}, self.defaults, self.options, self.getDataOptions() );
-            self.config[ "tag-char" ] = label( self.config[ "tag-char" ] );
-            self.config[ "close-char" ] = label( self.config[ "close-char" ] );
-            self.config[ "forbidden-chars" ] = self.config[ "forbidden-chars" ] || [];
-            self.config[ "forbidden-words" ] = self.config[ "forbidden-words" ] || [];
-            self.config[ "allowed-words" ] = self.config[ "allowed-words" ] || [];
+            // Data attributes take precedence over JavaScript options.
+            config = self.config = $.extend( {}, self.defaults, self.options, self.getDataOptions() );
+            config[ "tag-char" ] = label( config[ "tag-char" ] );
+            config[ "close-char" ] = label( config[ "close-char" ] );
+            config[ "forbidden-chars" ] = config[ "forbidden-chars" ] || [];
+            config[ "forbidden-words" ] = config[ "forbidden-words" ] || [];
+            config[ "allowed-words" ] = config[ "allowed-words" ] || [];
 
             // Pre-existent text
             init_text = self.$elem.text();
@@ -396,22 +389,29 @@
             self.$elem.empty();
 
             // Create the type zone
-            self.$type_zone = $( document.createElement( "input" ) )
-                             .addClass( self.config[ "type-zone-class" ] )
+            self.$type_zone = $( "<input>" )
+                             .addClass( config[ "type-zone-class" ] )
                              .attr( "contenteditable", "true" )
-                             .attr( "placeholder", self.config.placeholder );
+                             .attr( "placeholder", config.placeholder );
 
             // Adding tagging and editable class and appending the type zone
             self.$elem
-                .addClass( self.config[ "tag-box-class" ] )
-                .addClass( self.config[ "tag-box-editable-class" ] )
+                .addClass( config[ "tag-box-class" ] )
+                .addClass( config[ "tag-box-editable-class" ] )
                 .append( self.$type_zone );
+
+            // Extensions can handle a selection before the usual separator keys.
+            for ( name in extensions ) {
+                if ( config[ name ] ) {
+                    extensions[ name ]( self, config[ name ] );
+                }
+            }
 
             self.$type_zone.on( "keydown", function( event ) {
                 self.keydown( event );
             });
 
-            if ( self.config[ "tag-on-blur" ] ) {
+            if ( config[ "tag-on-blur" ] ) {
                 self.$type_zone.on( "focusout", function() {
                     if ( self.valInput() ) {
                         self.add();
@@ -631,6 +631,9 @@
                 return this.$type_zone.val();
             }
 
+            if ( this.onDraftChange ) {
+                this.onDraftChange();
+            }
             return this.$type_zone.val( text );
 
         }
@@ -685,6 +688,15 @@
         }
 
         return results;
+    };
+
+    // Register before initialization. Each extension is off unless explicitly enabled.
+    $.fn.tagging.use = function( name, install ) {
+        if ( name in Tagging.prototype.defaults ) {
+            return;
+        }
+        Tagging.prototype.defaults[ name ] = false;
+        extensions[ name ] = install;
     };
 
 })( window.jQuery, window, document );

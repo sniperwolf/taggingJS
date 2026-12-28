@@ -1,10 +1,13 @@
-// Run both versions with the same jQuery in separate offline pages.
+// Run each release and its candidates with the same jQuery in separate offline pages.
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
-const { readFileSync } = require("node:fs");
 const playwright = require("playwright");
 
-function legacyCases() {
+function fromTag(tag, path) {
+    return execFileSync("git", ["show", tag + ":" + path], { encoding: "utf8" });
+}
+
+function legacyCases(modern) {
     const results = {};
     function check(name, run) {
         const form = $("<form><div></div><input id='next'></form>").appendTo("body");
@@ -128,44 +131,105 @@ function legacyCases() {
         box.tagging("removeSpecialKeys", ["add", 9]);
         return box.tagging("getTags");
     });
+
+    if (!modern) return results;
+
+    check("falsy data options override JS settings", box => {
+        box.attr({ "data-tag-on-blur": "false", "data-tags-limit": "0", "data-tag-char": "" });
+        box.text("Milk, Tea").tagging({ "tags-limit": 1, placeholder: "Drink" });
+        box.find(".type-zone").val("Coffee").trigger("focusout");
+        return [box.tagging("getDataOptions"), box.tagging("valInput"), box.html()];
+    });
+    check("validation, limit, events and submitted values", box => {
+        const events = [];
+        box.on("add:after remove:after", (event, text, editor) => {
+            events.push([event.type, text, editor.getTags()]);
+        });
+        box.text("#Tea").tagging({
+            "tags-limit": 2, "no-duplicate-tag-char": true, "no-duplicate-callback": null,
+            "allowed-words": ["tea", "coffee"], "allowed-words-callback": msg => events.push(msg)
+        });
+        box.tagging("add", ["tea", "Milk", "#Coffee"]);
+        const editableAtLimit = box.hasClass("editable");
+        box.find(".tag-i").first().trigger($.Event("keydown", { key: "Enter" }));
+        return [events, editableAtLimit, box.hasClass("editable"), new FormData(box.parent()[0]).getAll("tag[]")];
+    });
+    check("composition and custom string keys", box => {
+        box.tagging();
+        box.tagging("addSpecialKeys", ["add", { tab: "Tab" }]);
+        const field = box.find(".type-zone").val("日本語");
+        field.trigger($.Event("keydown", { key: "Enter", isComposing: true }));
+        const draft = field.val();
+        field.trigger($.Event("keydown", { key: "Tab" }));
+        return [draft, box.tagging("getTags"), field.val()];
+    });
+    check("default paste, selection and navigation", box => {
+        box.text("Tea").tagging();
+        const field = box.find(".type-zone");
+        const select = $.Event("keydown", { key: "a", which: 65, ctrlKey: true });
+        field.trigger(select);
+        const paste = new Event("paste", { bubbles: true, cancelable: true });
+        paste.clipboardData = { getData: () => "Milk,Coffee" };
+        field[0].dispatchEvent(paste);
+        const down = $.Event("keydown", { key: "ArrowDown", which: 40 });
+        field.val("co").trigger("input").trigger(down);
+        return [paste.defaultPrevented, down.isDefaultPrevented(), select.isDefaultPrevented(),
+            box.tagging("getTags"), field.val(), box.html()];
+    });
+    check("destroy and reinitialize without extensions", box => {
+        box.text("Tea").tagging();
+        box.tagging("destroy");
+        const empty = box.html();
+        box.tagging({ clipboard: false, suggestions: false });
+        box.find(".type-zone").val("Milk").trigger("focusout");
+        return [empty, box.tagging("getTags"), box.html()];
+    });
     return results;
 }
 
-// Compare the two editors in the same classic layout, without storing platform-specific PNGs.
-async function classicDemo(browser, jquery, original) {
+// Use the local classic layout for 1.x. Compare the actual offline demos from 2.0.0.
+async function demo(browser, jquery, name, { tag, full }) {
     const page = await browser.newPage({ offline: true });
     const assets = {
         "/example/index.html": "example/index.html",
         "/example/screen.css": "example/screen.css",
+        "/example/form.html": "example/form.html",
+        "/example/form.css": "example/form.css",
         "/example/fonts/pt-sans.woff2": "example/fonts/pt-sans.woff2",
         "/example/fonts/glyphicons.woff": "example/fonts/glyphicons.woff",
         "/node_modules/jquery/dist/jquery.min.js": jquery,
         "/example/tag-basic-style.css": "example/tag-basic-style.css",
-        "/tagging.js": "tagging.js"
+        "/tagging.js": full ? "tagging.full.min.js" : "tagging.js"
     };
     try {
         await page.route("http://demo.test/**", route => {
             const path = assets[new URL(route.request().url()).pathname];
-            if (original && (path === "tagging.js" || path === "example/tag-basic-style.css")) {
-                const body = execFileSync("git", ["show", "v1.3.3:" + path]);
-                return route.fulfill({ body, contentType: path.endsWith(".js") ? "text/javascript" : "text/css" });
+            if (!path) return route.abort();
+            const plugin = path === "tagging.js" || path === "example/tag-basic-style.css";
+            if (tag && (plugin || (tag === "v2.0.0" && /\.(html|css)$/.test(path)))) {
+                const type = path.endsWith(".js") ? "javascript" : path.split(".").pop();
+                return route.fulfill({ body: fromTag(tag, path), contentType: "text/" + type });
             }
-            return path ? route.fulfill({ path }) : route.abort();
+            return route.fulfill({ path });
         });
         const samples = [];
         for (const width of [320, 360, 768, 1024, 1280]) {
             await page.setViewportSize({ width, height: 1100 });
-            await page.goto("http://demo.test/example/index.html");
+            await page.goto("http://demo.test/example/" + name);
+            if (full) {
+                await page.addStyleTag({ path: "example/tag-extras.css" });
+                await page.addStyleTag({ path: "example/tag-themes.css" });
+            }
             await page.evaluate(async () => {
                 document.activeElement.blur();
                 await document.fonts.ready;
             });
             await page.mouse.move(0, 0);
-            const panel = page.locator(".well");
+            const panel = page.locator(name === "form.html" ? "main" : ".well");
             const box = await page.locator(".tagging").boundingBox();
-            const tag = await page.locator(".tag").first().boundingBox();
-            const rest = await panel.screenshot();
-            await page.mouse.move(tag.x + tag.width - 10, tag.y + tag.height / 2);
+            const first = await page.locator(".tag").first().boundingBox();
+            const rest = await page.screenshot({ fullPage: true });
+            await page.mouse.move(first.x + first.width - 10, first.y + first.height / 2);
             assert.ok(await page.locator(".tag-i").first().evaluate(node => node.matches(":hover")));
             const hover = await panel.screenshot();
             await page.mouse.move(0, 0);
@@ -182,38 +246,63 @@ async function classicDemo(browser, jquery, original) {
     }
 }
 
+function compareScreenshots(original, current, tag, label) {
+    for (const [i, sample] of current.entries()) {
+        assert.deepEqual(sample.box, original[i].box);
+        for (const state of ["rest", "hover", "add"]) {
+            assert.ok(sample[state].equals(original[i][state]),
+                label + " " + sample.width + "px " + state + " differs from " + tag);
+        }
+    }
+    console.log(label, "matches", tag, "at five widths, at rest, on hover and after adding a tag");
+}
+
 async function compare() {
     const engine = playwright[process.env.BROWSER || "chromium"];
     // Repaint rounded borders in full so partial repaints cannot alter edge pixels.
     const args = engine.name() === "chromium" ? ["--disable-partial-raster"] : [];
     const browser = await engine.launch({ args });
-    const jquery = process.argv[2] || "node_modules/jquery371/dist/jquery.min.js";
-    async function run(content) {
+    async function run(jquery, modern, scripts) {
         const page = await browser.newPage({ offline: true });
         try {
+            const errors = [];
+            page.on("pageerror", error => errors.push(error.message));
             await page.addScriptTag({ path: jquery });
-            await page.addScriptTag({ content });
-            return await page.evaluate(legacyCases);
+            for (const script of scripts) await page.addScriptTag(script);
+            const results = await page.evaluate(legacyCases, modern);
+            assert.deepEqual(errors, []);
+            return results;
         } finally {
             await page.close();
         }
     }
     try {
-        for (const file of ["tagging.js", "tagging.min.js"]) {
-            const original = execFileSync("git", ["show", "v1.3.3:" + file], { encoding: "utf8" });
-            const expected = await run(original);
-            const actual = await run(readFileSync(file, "utf8"));
-            assert.deepEqual(actual, expected);
-            console.log(engine.name(), jquery, file, Object.keys(expected).length, "cases match v1.3.3");
-        }
-        const original = await classicDemo(browser, jquery, true);
-        const current = await classicDemo(browser, jquery, false);
-        for (const [i, sample] of current.entries()) {
-            assert.deepEqual(sample.box, original[i].box);
-            for (const state of ["rest", "hover", "add"]) {
-                assert.ok(sample[state].equals(original[i][state]), sample.width + "px " + state + " differs from v1.3.3");
+        for (const tag of ["v1.3.3", "v2.0.0"]) {
+            const modern = tag === "v2.0.0";
+            const dependency = modern ? "jquery" : "jquery371";
+            const jquery = process.argv[2] || `node_modules/${dependency}/dist/jquery.min.js`;
+            for (const file of ["tagging.js", "tagging.min.js"]) {
+                const expected = await run(jquery, modern, [{ content: fromTag(tag, file) }]);
+                const variants = [[file]];
+                if (modern) {
+                    variants.push(file === "tagging.js"
+                        ? [file, "tagging.clipboard.js", "tagging.suggestions.js"]
+                        : ["tagging.full.min.js"]);
+                }
+                for (const files of variants) {
+                    const actual = await run(jquery, modern, files.map(path => ({ path })));
+                    assert.deepEqual(actual, expected);
+                    console.log(engine.name(), jquery, files.join(" + "), Object.keys(expected).length, "cases match", tag);
+                }
             }
-            console.log(engine.name(), sample.width + "px", "classic demo matches v1.3.3 at rest, on hover and after adding a tag");
+            for (const name of modern ? ["index.html", "form.html"] : ["index.html"]) {
+                const original = await demo(browser, jquery, name, { tag });
+                for (const full of modern ? [false, true] : [false]) {
+                    const label = engine.name() + " " + name + (full ? " (full + optional CSS)" : " (core)");
+                    const current = await demo(browser, jquery, name, { full });
+                    compareScreenshots(original, current, tag, label);
+                }
+            }
         }
     } finally {
         await browser.close();

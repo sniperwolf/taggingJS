@@ -1,0 +1,73 @@
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	background: #f6f5f1;
+	color: #202636;
+	font: 16px/1.5 system-ui, sans-serif;
+}
+main { max-width: 748px; margin: auto; padding: clamp(14px, 4vw, 36px); }
+header, strong, header label, .result {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px; }
+strong { font-size: 19px; letter-spacing: -.6px; }
+strong span {
+	width: 32px;
+	border-radius: 9px;
+	text-align: center;
+	background: #d8540b;
+	color: white;
+	font: bold 23px/32px system-ui;
+}
+small { font: 12px monospace; letter-spacing: 0; color: #626775; }
+header label, p, button, select { font-size: 14px; color: #525a69; }
+select, button { cursor: pointer; color: inherit; font-family: inherit; }
+select { padding: 6px; background: white; border: 1px solid #c9cbd2; border-radius: 7px; }
+form {
+	padding: clamp(16px, 4vw, 32px);
+	background: white;
+	border: 1px solid #dededb;
+	border-radius: 18px;
+	box-shadow: 0 4px 12px #24223708;
+}
+svg { float: right; width: 25%; margin: -5px 0 0 10px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(24px, 6vw, 38px); line-height: 1.15; letter-spacing: -.045em; }
+p { margin-top: 7px; }
+#cities { clear: both; margin-top: 22px; }
+.type-zone { font: inherit; max-width: 100%; }
+#cities[data-theme=classic] > .tag {
+	background: #ba5204;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+#cities[data-theme=classic] .tag span { background: #963f06; }
+#cities[data-theme=classic] .tag-i { padding-inline: 0; }
+#cities[data-theme=classic] .tag-i:hover { color: white; }
+.result {
+	align-items: baseline;
+	flex-wrap: wrap;
+	margin-top: 18px;
+	padding: 12px;
+	background: #f3f5f8;
+	border-radius: 8px;
+	font: 14px/1.6 monospace;
+	color: #545d71;
+}
+output { color: #096352; overflow-wrap: anywhere; }
+button { margin-left: auto; padding: 0; background: none; border: none; text-decoration: underline; }
+footer { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px 6px; }
+h2 { font-size: 17px; letter-spacing: -.025em; }
+kbd, .sample { color: #242a37; background: white; border: 1px solid #d5d5d2; border-radius: 5px; }
+kbd { white-space: nowrap; padding: 1px 5px; }
+.sample { display: inline-block; margin-top: 10px; padding: 4px 9px; user-select: all; }
+@media (max-width: 500px) {
+	small { display: none; }
+	header, strong, header label { gap: 6px; }
+	footer { grid-template-columns: 1fr; gap: 16px; }
+	.result { gap: 6px; }
+	output { order: 1; width: 100%; font-size: 13px; }
+}

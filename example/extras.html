@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Tag playground · taggingJS</title>
+	<link rel="stylesheet" href="tag-basic-style.css">
+	<link rel="stylesheet" href="tag-themes.css">
+	<link rel="stylesheet" href="tag-extras.css">
+	<link rel="stylesheet" href="extras.css">
+</head>
+<body>
+	<header>
+		<div class="brand"><strong aria-hidden="true">#</strong> taggingJS <small>2.1.0</small></div>
+		<nav aria-label="Examples">
+			<a href="index.html">Classic</a>
+			<a href="form.html">Form</a>
+			<a href="extras.html" aria-current="page">Playground</a>
+		</nav>
+	</header>
+	<main>
+		<h1>Tag playground</h1>
+		<p>Build a list of cities. Change the theme, try suggestions or paste several cities at once.</p>
+		<form>
+			<div class="row">
+				<label for="city">Cities</label>
+				<button type="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>Reset</button>
+			</div>
+			<div id="cities" data-tagging data-theme="colored" data-clipboard="true"
+				data-suggestions='["Acireale","Berlin","Kyoto","Lisbon","London","Madrid","Milan","Naples","New York","Oslo","Palermo","Paris","Porto","Rome","Tokyo","Venice"]'
+				data-no-spacebar="true" data-tag-on-blur="false" data-edit-on-delete="false"
+				data-placeholder="Type a city…" data-case-sensitive="true" data-tags-input-name="cities">Lisbon, Kyoto, Acireale</div>
+			<p id="help">Type <b>mi</b> for suggestions. Use ↑ ↓ to choose and Enter to add.</p>
+			<div class="values"><code>cities[]</code><output for="city"></output></div>
+			<div class="settings">
+				<fieldset>
+					<legend>Theme</legend>
+					<div class="choices">
+						<label><input name="theme" type="radio" value=""><i></i>Classic</label>
+						<label><input name="theme" type="radio" value="bootstrap"><i></i>Bootstrap</label>
+						<label><input name="theme" type="radio" value="flat"><i></i>Flat</label>
+						<label><input name="theme" type="radio" value="dark"><i></i>Dark</label>
+						<label><input name="theme" type="radio" value="colored" checked><i></i>Colored</label>
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend>Suggestions</legend>
+					<div class="choices">
+						<label><input name="source" type="radio" value="list" checked>Local list</label>
+						<label><input name="source" type="radio" value="ajax">AJAX</label>
+						<label><input name="source" type="radio" value="off">Off</label>
+					</div>
+				</fieldset>
+			</div>
+		</form>
+		<section>
+			<h2>Try a batch</h2>
+			<p>Copy <code>Oslo, Madrid, Paris</code> and paste into the empty input. Each city becomes a tag.</p>
+			<button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg>Copy sample</button>
+		</section>
+		<section>
+			<h2>Copy all tags</h2>
+			<p>Focus the empty input and press <span><kbd>Ctrl</kbd> + <kbd>A</kbd></span>, then <span><kbd>Ctrl</kbd> + <kbd>C</kbd></span> to copy the list. Use ⌘ on Mac.</p>
+		</section>
+		<p id="status" role="status"></p>
+	</main>
+	<script src="../node_modules/jquery/dist/jquery.slim.min.js"></script>
+	<script src="../tagging.full.min.js"></script>
+	<script>
+		jQuery(function ($) {
+			const form = document.querySelector("form");
+			const box = $("#cities");
+			const local = box.data("suggestions");
+			const initial = box.tagging("getTags");
+			const status = $("#status");
+			const offline = location.protocol === "file:";
+
+			function values() {
+				const cities = new FormData(form).getAll("cities[]");
+				$("output").text("[" + cities.map(city => JSON.stringify(city)).join(", ") + "]");
+			}
+
+			function label() {
+				box.find(".type-zone").attr({ id: "city", "aria-describedby": "help" });
+				values();
+			}
+
+			function configure(tags, draft) {
+				const mode = form.elements.source.value;
+				box.tagging("destroy");
+				box.data("suggestions", mode === "list" ? local :
+					mode === "ajax" ? { url: "/api/tags", minLength: 2 } : false);
+				box.tagging();
+				box.tagging("add", tags);
+				box.tagging("valInput", draft);
+				label();
+				$("#help").text({
+					list: "Type mi for suggestions. Use ↑ ↓ to choose and Enter to add.",
+					ajax: "Type mi to search the local server. Use ↑ ↓ to choose and Enter to add.",
+					off: "Suggestions are off. Press Enter or comma to add a city."
+				}[mode]);
+			}
+
+			box.on("add:after remove:after", values);
+			label();
+			if (offline) {
+				form.elements.source[1].disabled = true;
+				status.text("Run npm run demo to try AJAX on localhost.");
+			}
+			$(form).on("submit", event => event.preventDefault())
+				.on("change", "[name=theme]", event => box.attr("data-theme", event.target.value))
+				.on("change", "[name=source]", () => configure(box.tagging("getTags"), box.tagging("valInput")))
+				.on("reset", () => setTimeout(() => {
+					box.attr("data-theme", form.elements.theme.value);
+					configure(initial, "");
+					if (!offline) status.empty();
+				}));
+			$("#copy").on("click", async () => {
+				try {
+					await navigator.clipboard.writeText("Oslo, Madrid, Paris");
+					status.text("Sample copied. Paste into the city input.");
+					box.tagging("focusInput");
+				} catch {
+					status.text("Select the sample text above and copy it manually.");
+				}
+			});
+		});
+	</script>
+</body>
+</html>
