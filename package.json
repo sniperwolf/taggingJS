@@ -1,13 +1,43 @@
 {
-  "name": "taggingJS",
-  "version": "1.3.3",
+  "name": "jquery-taggingjs",
+  "version": "2.0.0",
+  "description": "A jQuery tag input with keyboard controls, validation and form fields.",
+  "license": "MIT",
+  "author": "Fabrizio Fallico (https://github.com/sniperwolf)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sniperwolf/taggingJS.git"
+  },
+  "homepage": "https://github.com/sniperwolf/taggingJS#readme",
+  "bugs": "https://github.com/sniperwolf/taggingJS/issues",
+  "keywords": [
+    "jquery-plugin",
+    "jquery",
+    "tags",
+    "input",
+    "form"
+  ],
+  "main": "tagging.js",
+  "files": [
+    "tagging.js",
+    "tagging.min.js",
+    "example/tag-basic-style.css",
+    "CHANGELOG.md"
+  ],
+  "peerDependencies": {
+    "jquery": ">=3.7.1 <5"
+  },
   "devDependencies": {
-    "grunt": "~0.4.2",
-    "grunt-cli": "~0.1.13",
-    "grunt-contrib-uglify": "~0.3.2",
-    "grunt-contrib-jshint": "~0.8.0"
+    "jquery": "4.1.0",
+    "jquery3": "npm:jquery@3.8.0",
+    "jquery371": "npm:jquery@3.7.1",
+    "playwright": "1.66.1",
+    "terser": "5.51.4"
   },
   "scripts": {
-    "test": "grunt dist --verbose"
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js",
+    "test:legacy": "node test/compare-1.3.3.js",
+    "check": "node scripts/build.js --check && npm test"
   }
 }
