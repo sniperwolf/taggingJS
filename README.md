@@ -1,5 +1,10 @@
 # taggingJS
 
+[![npm](https://img.shields.io/npm/v/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
+[![Tests](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml/badge.svg)](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml)
+[![Monthly downloads](https://img.shields.io/npm/dm/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
+
 A small jQuery plugin that turns a container into a tag editor. Each tag adds a
 hidden input to the surrounding form. The plugin works without a server or a build step.
 
@@ -13,6 +18,7 @@ hidden input to the surrounding form. The plugin works without a server or a bui
 - [npm](https://www.npmjs.com/package/jquery-taggingjs) — `npm install jquery-taggingjs@2.0.0 jquery`
 - Bower — `bower install taggingJS#2.0.0`
 - jsDelivr — [JavaScript](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.0.0/tagging.min.js) · [CSS](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.0.0/example/tag-basic-style.css)
+- UNPKG — [JavaScript](https://unpkg.com/jquery-taggingjs@2.0.0/tagging.min.js) · [CSS](https://unpkg.com/jquery-taggingjs@2.0.0/example/tag-basic-style.css)
 
 Upgrading from 1.x? Read the [migration notes](https://github.com/sniperwolf/taggingJS/blob/v2.0.0/CHANGELOG.md#upgrading-from-1x).
 
@@ -56,6 +62,57 @@ For offline use, extract the demo archive and open `index.html` or `form.html`.
 If you see `tagging is not a function`, check that both scripts loaded in order
 and that a second copy of jQuery did not replace the first. After loading,
 `typeof jQuery.fn.tagging` should return `"function"`.
+
+## Optional features in 2.1.0 (unreleased)
+
+The downloads above are for 2.0.0. To try the new features from this checkout,
+run `npm ci --ignore-scripts` and `npm run demo`. The [playground](example/extras.html)
+also works offline with local suggestions.
+
+**Quick start** — Use the full script once after jQuery. At DOM ready it starts
+editors marked with `data-tagging` or `data-tagging="true"`. The example assumes
+the three CSS files have been copied beside the scripts. jQuery Slim also works
+if the rest of your page supports it. Remote suggestions use `fetch`.
+
+```html
+<link rel="stylesheet" href="tag-basic-style.css">
+<link rel="stylesheet" href="tag-extras.css">
+<link rel="stylesheet" href="tag-themes.css">
+
+<div data-tagging data-theme="dark" data-clipboard="true"
+     data-placeholder="Add a city" data-suggestions='["Rome","Milan","Paris"]'></div>
+<script src="jquery.slim.min.js"></script>
+<script src="tagging.full.min.js"></script>
+```
+
+**Smallest setup** — Keep `tagging.min.js` and your existing initialization.
+Load only the modules you need after the core and before calling `.tagging()`.
+For HTML initialization alone, load `tagging.auto.js` last. The full script
+already contains the core, both modules and auto-init. Run `npm run size` for
+exact sizes. The core is about 2.7 kB gzip and the full build is under 4 KiB
+gzip, excluding jQuery and CSS.
+
+| File | How to enable it |
+| --- | --- |
+| `tagging.clipboard.min.js` | Set `clipboard: true`. In an empty field, paste two or more comma- or line-separated tags. Use Ctrl/Cmd+A then Ctrl/Cmd+C to copy them. Use `clipboard: { separator: ";" }` to change the separator. |
+| `tagging.suggestions.min.js` | Set `suggestions: ["Rome", "Milan"]`. Choose with ↑/↓ and Enter or click. Escape dismisses the list. Free typing still works. |
+| `example/tag-extras.css` | Load after the base style for the selection outline and suggestion menu. |
+| `example/tag-themes.css` | Load after the base style and set `data-theme` to `bootstrap`, `flat`, `dark` or `colored` on each editor. No CSS framework is required. |
+
+For a remote list, point the suggestions module at an endpoint returning a JSON
+array of strings. Only this mode sends the draft to a server, as a GET parameter
+named `q`. This example waits for two characters, then 200 ms of inactivity.
+
+```js
+$("#cities").tagging({
+    suggestions: { url: "/api/tags", minLength: 2, debounce: 200 },
+    "no-spacebar": true
+});
+```
+
+Use `{ items: ["Rome", "Milan"], minLength: 2 }` for a local minimum length.
+The menu shows up to six results. Use `allowed-words` to restrict submissions.
+Both modules use the same validation, events and hidden inputs as typed tags.
 
 ## Forms and events
 

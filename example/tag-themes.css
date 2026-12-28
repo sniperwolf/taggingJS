@@ -1,0 +1,95 @@
+/* Load after tag-basic-style.css. Only named themes opt in. */
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]) {
+	background: #fff;
+	border-color: #8391a3;
+	border-radius: 6px;
+	color: #233247;
+}
+
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]):focus-within {
+	outline-color: var(--tag-focus, var(--tag-bg));
+}
+
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]) > .tag {
+	background: var(--tag-bg);
+	border-radius: inherit;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	line-height: 1.5;
+	padding: 0 1.8em 0 0;
+	margin: 5px 6px 0 0;
+	max-width: calc(100% - 6px);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]) > .tag > span {
+	background: #0002;
+	border-radius: inherit;
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	padding: 2px 0.5em;
+	margin-right: 0.4em;
+}
+
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]) > .tag > .tag-i {
+	display: grid;
+	place-items: center;
+	border-radius: inherit;
+	width: 1.35em;
+	padding: 0;
+	line-height: 1;
+	text-decoration: none;
+}
+
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]) > .tag > .tag-i:is(:hover, :focus) {
+	background: #0004;
+	color: white;
+	outline: 2px solid white;
+	outline-offset: -3px;
+}
+
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]) > .type-zone {
+	background: transparent;
+	box-sizing: border-box;
+	color: inherit;
+	font: inherit;
+	vertical-align: middle;
+	margin-top: 5px;
+	max-width: 100%;
+}
+
+.tagging:is([data-theme=bootstrap], [data-theme=flat], [data-theme=dark], [data-theme=colored]) > .type-zone::placeholder {
+	color: inherit;
+	opacity: 0.75;
+}
+
+.tagging[data-theme=bootstrap] {
+	--tag-bg: #0b5ed7;
+}
+
+.tagging[data-theme=flat] {
+	--tag-bg: #096f63;
+	border-radius: 0;
+	border-color: var(--tag-bg);
+}
+
+.tagging[data-theme=dark] {
+	--tag-bg: #46566e;
+	--tag-focus: #438cf0;
+	background: #202630;
+	border-color: #202630;
+	color: #f1f5fa;
+}
+
+.tagging[data-theme=colored] {
+	--tag-bg: #7145b7;
+	border-radius: 12px;
+}
+
+.tagging[data-theme=colored] > .tag:nth-child(4n+2) { --tag-bg: #b8355b; }
+.tagging[data-theme=colored] > .tag:nth-child(4n+3) { --tag-bg: #007468; }
+.tagging[data-theme=colored] > .tag:nth-child(4n+4) { --tag-bg: #245eb6; }

@@ -10,7 +10,7 @@ before(async () => {
 after(async () => browser?.close());
 
 for (const jquery of ["jquery371", "jquery3", "jquery"]) {
-    for (const file of ["tagging.js", "tagging.min.js"]) {
+    for (const file of ["tagging.js", "tagging.min.js", "tagging.full.min.js"]) {
         const version = require("../node_modules/" + jquery + "/package.json").version;
         describe("jQuery " + version + " / " + file, () => {
             let page, errors;
@@ -317,4 +317,45 @@ it("loads the offline example and updates the form preview", async () => {
     } finally {
         await page.close();
     }
+});
+
+it("keeps the playground functional offline, with only AJAX disabled", async t => {
+    const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 760 } });
+    t.after(() => page.close());
+    await page.goto(pathToFileURL("example/extras.html").href);
+    const field = page.getByLabel("Cities", { exact: true });
+    await field.fill("mi");
+    assert.equal(await page.getByLabel("AJAX").isDisabled(), true);
+    assert.deepEqual(await page.getByRole("option").allTextContents(), ["Milan"]);
+    await field.press("ArrowDown");
+    await field.press("Enter");
+    assert.deepEqual(JSON.parse(await page.locator("output").textContent()), ["Lisbon", "Kyoto", "Catania", "Milan"]);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+it("switches sources without losing the draft, searches localhost and resets the playground", async t => {
+    const server = require("node:http").createServer(require("../scripts/demo"));
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => server.close());
+    const page = await browser.newPage();
+    t.after(() => page.close());
+    page.setDefaultTimeout(5000);
+    const url = "http://127.0.0.1:" + server.address().port;
+    await page.goto(url);
+    const field = page.getByLabel("Cities", { exact: true });
+    const output = async () => JSON.parse(await page.locator("output").textContent());
+    await field.fill("mi");
+    await page.getByLabel("Off", { exact: true }).check();
+    assert.equal(await page.getByRole("listbox", { includeHidden: true }).count(), 0);
+    await page.getByLabel("Dark").check();
+    await page.getByLabel("AJAX").check();
+    assert.equal(await field.inputValue(), "mi");
+    await field.focus();
+    await page.getByRole("option", { name: "Miami" }).click();
+    assert.deepEqual(await output(), ["Lisbon", "Kyoto", "Catania", "Miami"]);
+    assert.equal(await page.locator("#cities").getAttribute("data-theme"), "dark");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.locator('[data-theme="colored"]').waitFor();
+    assert.deepEqual(await output(), ["Lisbon", "Kyoto", "Catania"]);
+    assert.equal(await page.getByLabel("Local list").isChecked(), true);
 });

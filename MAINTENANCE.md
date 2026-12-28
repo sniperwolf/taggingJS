@@ -1,9 +1,18 @@
-# Maintenance snapshot · 2026-12-28
+# Maintenance
+
+## 2.1.0 in development
+
+The [playground](example/extras.html) covers themes (#2), clipboard actions (#7)
+and suggestions (#9, #31). Suggestions use built-in browser APIs. Check whether
+this meets the Typeahead request before closing #31. Inline tokens in prose
+(#33) remain outside the scope of a tag list editor.
+
+## Historical 2.0.0 review · 2026-12-28
 
 Reviewed [master at 936a2bd](https://github.com/sniperwolf/taggingJS/commit/936a2bd)
 and the four open pull requests against the last public tag, `v1.3.3`.
 The [2.0.0 changelog](CHANGELOG.md) covers the four local merges. The following
-table tracks the 24 open issues. These are local results. GitHub status is unchanged.
+table records the 24 issues open before the 2.0.0 release.
 
 ## Issue review
 
@@ -52,13 +61,13 @@ running package scripts yielded 22 npm audit findings in development dependencie
 (7 critical, 8 high, 6 moderate, 1 low). The new lockfile returned zero on the
 review date. These counts reflect known dependency advisories at that time.
 
-| Channel | Publication notes |
+## Distribution after 2.0.0
+
+| Channel | Maintenance notes |
 | --- | --- |
-| GitHub | After approval, release the tested commit with a matching `v2.0.0` tag and the migration notes. |
-| [GitHub Pages](https://sniperwolf.github.io/taggingJS/) | The separate `gh-pages` branch has its own 1.3.3 build. For an update, include jQuery, both stylesheets, the local fonts and licenses. Check script and license paths before deploying. |
-| [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ) | The pen references jQuery 2.1.3 and a RawGit URL on `master`. Before updating it, test a copy with a pinned release, matching CSS and a supported jQuery version. |
-| npm | The [unscoped taggingjs package](https://registry.npmjs.org/taggingjs/latest) belongs to a fork. The proposed `jquery-taggingjs` name returned 404. Recheck availability and publisher rights. Include the `jquery-plugin` keyword. |
-| Bower | The [existing registration](https://registry.bower.io/packages/taggingJS) points here. [Bower uses Git tags](https://github.com/bower/spec/blob/master/json.md#version). Verify `bower install sniperwolf/taggingJS#v2.0.0` after publication. |
-| jQuery | The [registry](https://plugins.jquery.com/) is archived. Keep the legacy manifest in sync for existing tools. New releases are discoverable through npm. |
-| jsDelivr | After the tag is public, verify the [version list](https://data.jsdelivr.com/v1/package/gh/sniperwolf/taggingJS) and the files under `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.0.0/`. |
-| cdnjs | No existing listing found. A [package request](https://github.com/cdnjs/packages/blob/master/CONTRIBUTING.md) is a separate optional step. |
+| [GitHub](https://github.com/sniperwolf/taggingJS/releases/tag/v2.0.0) | The release tag follows the merge of [#64](https://github.com/sniperwolf/taggingJS/pull/64). Attach tested builds and offline examples for each new tag. |
+| [Pages](https://sniperwolf.github.io/taggingJS/) and [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ) | Keep the classic examples pinned. Check a local copy before changing either. Static demos need a separate endpoint for AJAX. |
+| [npm](https://www.npmjs.com/package/jquery-taggingjs) | Publish as `jquery-taggingjs`. The unscoped `taggingjs` package belongs to a fork. Verify the installed archive and versioned UNPKG URLs. |
+| [Bower](https://registry.bower.io/packages/taggingJS) and [jsDelivr](https://data.jsdelivr.com/v1/package/gh/sniperwolf/taggingJS) | Both use the Git tags. Check a pinned installation and compare the scripts and CSS with the release. |
+| [jQuery](https://plugins.jquery.com/) | The registry is archived. Keep the legacy manifest in sync for existing tools. |
+| [cdnjs](https://github.com/cdnjs/packages/pull/2363) | Follow the package request. Check the file list for optional bundles and CSS before advertising links. |

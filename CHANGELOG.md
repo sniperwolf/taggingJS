@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+- Add four optional CSS themes for individual editors ([#2](https://github.com/sniperwolf/taggingJS/issues/2)).
+- Copy all tags and paste lists with the optional clipboard module ([#7](https://github.com/sniperwolf/taggingJS/issues/7)).
+- Offer keyboard and pointer suggestions from local arrays or a JSON endpoint
+  ([#9](https://github.com/sniperwolf/taggingJS/issues/9), [#31](https://github.com/sniperwolf/taggingJS/issues/31)).
+  The implementation uses native browser APIs and requires no Typeahead plugin.
+- Include a full build with opt-in HTML initialization and a separate playground.
+  Existing core users can keep the same scripts, styles and configuration.
+
 ## 2.0.0
 
 - Limit tags to an optional list of allowed words ([#58](https://github.com/sniperwolf/taggingJS/pull/58)).
