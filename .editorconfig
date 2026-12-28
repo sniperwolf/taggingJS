@@ -15,22 +15,7 @@ indent_style = space
 indent_size = 4
 insert_final_newline = true
 
-# CoffeeScript - github.com/polarmobile/coffeescript-style-guide
-[*.coffee]
+[*.{json,yml}]
 indent_style = space
 indent_size = 2
 insert_final_newline = true
-
-# Generic Style
-[*.css, *.scss, *.less, *.styl]
-indent_style = tabs
-indent_size = 2
-insert_final_newline = true
-
-[*.json]
-indent_style = space
-indent_size = 2
-
-[{.jshintrc,.travis.yml}]
-indent_style = space
-indent_size = 2
