@@ -23,6 +23,7 @@ hidden input to the surrounding form. The plugin works without a server or a bui
 - [npm](https://www.npmjs.com/package/jquery-taggingjs) — `npm install jquery-taggingjs@2.2.0 jquery`
 - [Composer](https://packagist.org/packages/sniperwolf/taggingjs) — `composer require "sniperwolf/taggingjs:^2.2"`
 - Bower — `bower install taggingJS#2.2.0`
+- [cdnjs](https://cdnjs.com/libraries/jquery-taggingjs) — [Core JS](https://cdnjs.cloudflare.com/ajax/libs/jquery-taggingjs/2.2.0/tagging.min.js) · [Full JS](https://cdnjs.cloudflare.com/ajax/libs/jquery-taggingjs/2.2.0/tagging.full.min.js) · [CSS](https://cdnjs.cloudflare.com/ajax/libs/jquery-taggingjs/2.2.0/example/tag-basic-style.css)
 - jsDelivr — [JavaScript](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/tagging.min.js) · [CSS](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/example/tag-basic-style.css)
 - UNPKG — [JavaScript](https://unpkg.com/jquery-taggingjs@2.2.0/tagging.min.js) · [CSS](https://unpkg.com/jquery-taggingjs@2.2.0/example/tag-basic-style.css)
 
