@@ -3,8 +3,18 @@
 A small jQuery plugin that turns a container into a tag editor. Each tag adds a
 hidden input to the surrounding form. The plugin works without a server or a build step.
 
-This checkout contains **2.0.0**. Upgrading from 1.x? See the
-[migration notes](CHANGELOG.md#upgrading-from-1x).
+## Download 2.0.0
+
+[Minified JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.0.0/tagging.min.js) ·
+[Optional CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.0.0/tag-basic-style.css) ·
+[Offline demos](https://github.com/sniperwolf/taggingJS/releases/download/v2.0.0/taggingjs-demo-2.0.0.tgz) ·
+[Release notes](https://github.com/sniperwolf/taggingJS/releases/tag/v2.0.0)
+
+- [npm](https://www.npmjs.com/package/jquery-taggingjs) — `npm install jquery-taggingjs@2.0.0 jquery`
+- Bower — `bower install taggingJS#2.0.0`
+- jsDelivr — [JavaScript](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.0.0/tagging.min.js) · [CSS](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.0.0/example/tag-basic-style.css)
+
+Upgrading from 1.x? Read the [migration notes](https://github.com/sniperwolf/taggingJS/blob/v2.0.0/CHANGELOG.md#upgrading-from-1x).
 
 ## Getting started
 
@@ -38,12 +48,10 @@ With the defaults, press Enter, comma or Space to add a tag. Moving focus away
 also commits the draft. Backspace and Delete remove the last tag when the field
 is empty. The example disables Space as a separator to allow multi-word topics.
 
-Run `npm ci --ignore-scripts` in the repository, then open either example offline.
-The [classic demo](https://github.com/sniperwolf/taggingJS/blob/master/example/index.html)
-keeps the 1.3.3 layout and the [form example](https://github.com/sniperwolf/taggingJS/blob/master/example/form.html)
-shows the values your browser would submit.
-The public [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ) and
-[GitHub Pages](https://sniperwolf.github.io/taggingJS/) demos use older dependencies.
+Try the [classic demo](https://sniperwolf.github.io/taggingJS/), inspect submitted
+values in the [form example](https://sniperwolf.github.io/taggingJS/form.html)
+or experiment on [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ).
+For offline use, extract the demo archive and open `index.html` or `form.html`.
 
 If you see `tagging is not a function`, check that both scripts loaded in order
 and that a second copy of jQuery did not replace the first. After loading,
