@@ -1,0 +1,72 @@
+body {
+	background: #fffaf5;
+	color: #312821;
+	font: 1rem/1.5 system-ui, sans-serif;
+	margin: 0;
+}
+
+main {
+	max-width: 40rem;
+	margin: 10vh auto;
+	padding: 0 1.25rem;
+}
+
+h1 {
+	font-size: 2.5rem;
+	letter-spacing: -0.05em;
+	margin: 0;
+}
+
+h1 span {
+	color: #c45800;
+	margin-right: 0.15em;
+}
+
+label {
+	display: block;
+	font-weight: 600;
+	margin: 2rem 0 0.5rem;
+}
+
+.tagging {
+	background: white;
+	border-color: #928478;
+	border-radius: 0.5rem;
+}
+
+.tagging:focus-within {
+	outline: 2px solid #a04300;
+	outline-offset: 3px;
+}
+
+.type-zone {
+	font: inherit;
+	max-width: 100%;
+}
+
+.tag {
+	background: #ad4b00;
+	box-sizing: border-box;
+	max-width: calc(100% - 10px);
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.tag span {
+	background: #8d3900;
+}
+
+#help {
+	color: #65584c;
+	font-size: 0.9rem;
+}
+
+output {
+	background: #312821;
+	border-radius: 0.5rem;
+	color: #ffd3aa;
+	display: block;
+	font: 0.875rem/1.5 monospace;
+	overflow-wrap: anywhere;
+	padding: 1rem;
+}

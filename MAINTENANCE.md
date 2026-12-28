@@ -54,7 +54,9 @@ review date. These counts reflect known dependency advisories at that time.
 
 | Channel | Publication notes |
 | --- | --- |
-| GitHub | After approval, release the tested commit with a matching `v2.0.0` tag and the migration notes. The separate `gh-pages` branch still has the old demo. The local example relies on npm files and needs a hosted jQuery asset before deployment. |
+| GitHub | After approval, release the tested commit with a matching `v2.0.0` tag and the migration notes. |
+| [GitHub Pages](https://sniperwolf.github.io/taggingJS/) | The separate `gh-pages` branch has its own 1.3.3 build. For an update, include jQuery, both stylesheets, the local fonts and licenses. Check script and license paths before deploying. |
+| [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ) | The pen references jQuery 2.1.3 and a RawGit URL on `master`. Before updating it, test a copy with a pinned release, matching CSS and a supported jQuery version. |
 | npm | The [unscoped taggingjs package](https://registry.npmjs.org/taggingjs/latest) belongs to a fork. The proposed `jquery-taggingjs` name returned 404. Recheck availability and publisher rights. Include the `jquery-plugin` keyword. |
 | Bower | The [existing registration](https://registry.bower.io/packages/taggingJS) points here. [Bower uses Git tags](https://github.com/bower/spec/blob/master/json.md#version). Verify `bower install sniperwolf/taggingJS#v2.0.0` after publication. |
 | jQuery | The [registry](https://plugins.jquery.com/) is archived. Keep the legacy manifest in sync for existing tools. New releases are discoverable through npm. |

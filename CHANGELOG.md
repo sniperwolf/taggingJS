@@ -11,6 +11,9 @@
 - Respect falsy data attributes, accept silent validation callbacks and keep custom
   key bindings local to each editor. Initialization and blur no longer steal focus.
 - Build the minified script reproducibly and test both distributions in real browsers.
+- Keep the classic demo layout and tag styling offline. A separate form example
+  previews submitted values. The remove control has a larger click area and
+  the editor shows a focus outline.
 
 ### Upgrading from 1.x
 

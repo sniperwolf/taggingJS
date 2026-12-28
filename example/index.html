@@ -3,40 +3,79 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>taggingJS · Form example</title>
-	<link rel="stylesheet" href="tag-basic-style.css">
+	<title>taggingJS</title>
 	<link rel="stylesheet" href="screen.css">
+	<link rel="stylesheet" href="tag-basic-style.css">
 </head>
 <body>
-	<main>
-		<h1><span aria-hidden="true">#</span>taggingJS</h1>
-		<p>Try the jQuery tag input and see what your form would send.</p>
-		<form>
-			<label for="tag-input">Tags</label>
-			<div id="tags" class="tagging-js" data-tags-input-name="tags">jquery, javascript</div>
-			<p id="help">Press Enter, Comma or Space to add a tag. When the input is empty, press Backspace or Delete to remove the last tag.</p>
+	<main class="container">
 
-			<label for="values">Form values for <code>tags[]</code></label>
-			<output id="values" for="tag-input"></output>
-		</form>
+		<h1>taggingJS</h1>
+
+		<h3>jQuery plugin to tagging like a charm!</h3>
+
+		<div class="row">
+			<div class="col-md-6">
+				<div class="blockquote-box blockquote-info clearfix">
+					<div class="square pull-left" aria-hidden="true">
+						<span class="glyphicon glyphicon-info-sign glyphicon-lg"></span>
+					</div>
+					<h4>Information</h4>
+					<p>
+						Browser support in the original 1.3.3 demo (<code>IE 6+</code>, <code>Mozilla Firefox 1+</code>, <code>Google Chrome 1+</code>, <code>Safari 5.1+</code>).
+					</p>
+				</div>
+				<div class="blockquote-box blockquote-warning clearfix">
+					<div class="square pull-left" aria-hidden="true">
+						<span class="glyphicon glyphicon-ok glyphicon-lg"></span>
+					</div>
+					<h4>Customizable</h4>
+					<p>
+						Easily customizable for every need. Check out all <a href="https://github.com/sniperwolf/taggingJS/blob/master/README.md#available-options" title="README - Available Options" target="_blank" rel="noopener">available options</a>!
+					</p>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="blockquote-box clearfix">
+					<div class="square pull-left" aria-hidden="true">
+						<span class="glyphicon glyphicon-road glyphicon-lg"></span>
+					</div>
+					<h4>Simple</h4>
+					<p>
+						It's a kind of magic! Just use <code>$('#input_zone').tagging();</code>
+					</p>
+				</div>
+				<div class="blockquote-box blockquote-success clearfix">
+					<div class="square pull-left" aria-hidden="true">
+						<span class="glyphicon glyphicon-tree-conifer glyphicon-lg"></span>
+					</div>
+					<h4>Environment</h4>
+					<p>
+						Developed with respect for the environment.
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="example-wrapper">
+			<div class="tags well">
+				<label for="tag" class="control-label">Tag</label>
+				<div class="tagging-js" id="input_zone" data-tags-input-name="taggone">preexisting-tag, another-tag</div>
+				<p id="help" class="help-block">Press Enter, Comma or Spacebar to create a new tag, Backspace or Delete to remove the last one.</p>
+			</div>
+		</div>
+
+		<footer>
+			&copy; 2014 <a href="https://github.com/sniperwolf">Fabrizio Fallico (Sniper Wolf)</a>. <a href="../LICENSE.md">License</a>
+		</footer>
 	</main>
 
 	<script src="../node_modules/jquery/dist/jquery.min.js"></script>
 	<script src="../tagging.js"></script>
 	<script>
-		const form = document.querySelector("form");
-		const box = $("#tags");
-
-		function showValues() {
-			const tags = new FormData(form).getAll("tags[]");
-			document.querySelector("#values").value = JSON.stringify(tags);
-		}
-
-		form.addEventListener("submit", event => event.preventDefault());
-		box.tagging({ "placeholder": "Add a tag", "edit-on-delete": false });
-		box.find(".type-zone").attr({ id: "tag-input", "aria-describedby": "help" });
-		box.on("add:after remove:after", showValues);
-		showValues();
+		const box = $(".tagging-js").tagging()[0];
+		box.addClass("form-control");
+		box.find(".type-zone").attr({ id: "tag", "aria-describedby": "help" });
 	</script>
 </body>
 </html>
