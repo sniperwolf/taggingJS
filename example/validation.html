@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Tag validation · taggingJS</title>
+	<link rel="stylesheet" href="tag-basic-style.css">
+	<link rel="stylesheet" href="tag-themes.css">
+	<link rel="stylesheet" href="extras.css">
+	<style>
+		#status { color: #a32135; }
+		.values { margin-bottom: 0; }
+		button code { white-space: pre; }
+	</style>
+</head>
+<body>
+	<header>
+		<div class="brand"><strong aria-hidden="true">#</strong> taggingJS <small>2.2.0</small></div>
+		<nav aria-label="Examples">
+			<a href="index.html">Classic</a>
+			<a href="form.html">Form</a>
+			<a href="extras.html">Playground</a>
+			<a href="validation.html" aria-current="page">Validation</a>
+		</nav>
+	</header>
+	<main>
+		<h1>Tag validation</h1>
+		<p>Try a city name with extra spaces. Only accepted tags appear in the form values below.</p>
+		<form>
+			<div class="row">
+				<label for="city">Cities</label>
+				<button type="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>Reset</button>
+			</div>
+			<div id="cities" data-theme="colored" data-tags-input-name="cities">
+				<span data-tag>Acireale</span>
+				<span data-tag>New York, USA</span>
+			</div>
+			<p id="help">Use 3 to 24 characters. Press Enter to add a city.</p>
+			<p id="status" role="status"></p>
+			<div class="values"><code>cities[]</code><output for="city"></output></div>
+		</form>
+		<section>
+			<h2>Trim outer spaces</h2>
+			<p><code>trim: true</code> removes spaces at both ends and keeps the space between words.</p>
+			<button type="button">Try <code><q>  San José  </q></code></button>
+		</section>
+		<section>
+			<h2>Check the length</h2>
+			<p><code>validate</code> checks the trimmed name. LA has only two letters, so the tag is rejected.</p>
+			<button type="button">Try <code><q>  LA  </q></code></button>
+		</section>
+	</main>
+	<script src="../node_modules/jquery/dist/jquery.slim.min.js"></script>
+	<script src="../tagging.js"></script>
+	<script>
+		const form = document.querySelector("form");
+		const box = $("#cities");
+		const feedback = $("#status");
+		const initial = box.children("[data-tag]").map(function () {
+			return this.textContent;
+		}).get();
+
+		box.empty().tagging({
+			trim: true,
+			validate(value) {
+				const length = Array.from(value).length;
+				if (length >= 3 && length <= 24) return true;
+				feedback.text("City skipped. Use 3 to 24 characters after trimming.");
+				return false;
+			},
+			"case-sensitive": true,
+			"no-comma": true,
+			"no-spacebar": true,
+			"forbidden-chars": [],
+			"tag-on-blur": false,
+			"edit-on-delete": false,
+			"placeholder": "Type a city…",
+			"no-duplicate-callback": () => feedback.text("That city is already on the list.")
+		});
+		box.find(".type-zone").attr({ id: "city", "aria-describedby": "help status" })
+			.on("input", () => feedback.empty());
+		box.on("add:after remove:after", () => {
+			feedback.empty();
+			$("output").text(JSON.stringify(new FormData(form).getAll("cities[]")));
+		});
+		box.tagging("add", initial);
+		$("section button").on("click", function () {
+			box.tagging("add", this.querySelector("code").textContent);
+		});
+		$(form).on("submit", event => event.preventDefault()).on("reset", () => {
+			box.tagging("reset");
+			box.tagging("add", initial);
+		});
+	</script>
+</body>
+</html>

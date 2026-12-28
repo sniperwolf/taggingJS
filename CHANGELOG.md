@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0
+
+- Add optional `trim` and synchronous `validate(value, editor)` to the core and
+  full builds. Defaults stay unchanged. See the [validation demo](https://sniperwolf.github.io/taggingJS/validation.html).
+  Thanks to [jcblw](https://github.com/jcblw/taggingjs/commit/6eadef703c7603f9784054a0623d18cf035d14d8)
+  and [joabac](https://github.com/joabac/taggingJS/commit/5dfb1d09c91741f6ec71fe579f17258db552a86a)
+  for the ideas.
+- Add a Composer manifest for `sniperwolf/taggingjs`, inspired by
+  [Silvestra](https://github.com/Silvestra/taggingJS/commit/698d317abc5194bf98252424626442bf3fe9a2ce).
+
 ## 2.1.1
 
 - Announce “Suggestions closed” to screen readers when Escape dismisses an open

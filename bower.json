@@ -1,6 +1,6 @@
 {
   "name": "taggingJS",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "license": "MIT",
   "main": ["tagging.js", "example/tag-basic-style.css"],
   "ignore": [
@@ -11,6 +11,7 @@
     "example/form.css",
     "example/fonts",
     "example/extras.*",
+    "example/validation.html",
     "example/*.png",
     "extra",
     "scripts",
@@ -19,6 +20,7 @@
     "CONTRIBUTING.md",
     "MAINTENANCE.md",
     "package*.json",
+    "composer.json",
     "taggingjs.jquery.json"
   ],
   "dependencies": {

@@ -8,26 +8,28 @@
 A small jQuery plugin that turns a container into a tag editor. Each tag adds a
 hidden input to the surrounding form. The plugin works without a server or a build step.
 
-## Download 2.1.1
+## Download 2.2.0
 
-[Core JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.1/tagging.min.js) ·
-[Full JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.1/tagging.full.min.js) ·
-[Base CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.1/tag-basic-style.css) ·
-[Themes](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.1/tag-themes.css) ·
-[Extras CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.1/tag-extras.css) ·
-[Offline demos](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.1/taggingjs-demo-2.1.1.tgz) ·
-[Release notes](https://github.com/sniperwolf/taggingJS/releases/tag/v2.1.1)
+[Core JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.2.0/tagging.min.js) ·
+[Full JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.2.0/tagging.full.min.js) ·
+[Base CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.2.0/tag-basic-style.css) ·
+[Themes](https://github.com/sniperwolf/taggingJS/releases/download/v2.2.0/tag-themes.css) ·
+[Extras CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.2.0/tag-extras.css) ·
+[Offline demos](https://github.com/sniperwolf/taggingJS/releases/download/v2.2.0/taggingjs-demo-2.2.0.tgz) ·
+[Release notes](https://github.com/sniperwolf/taggingJS/releases/tag/v2.2.0)
 
-- [npm](https://www.npmjs.com/package/jquery-taggingjs) — `npm install jquery-taggingjs@2.1.1 jquery`
-- Bower — `bower install taggingJS#2.1.1`
-- jsDelivr — [JavaScript](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.1/tagging.min.js) · [CSS](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.1/example/tag-basic-style.css)
-- UNPKG — [JavaScript](https://unpkg.com/jquery-taggingjs@2.1.1/tagging.min.js) · [CSS](https://unpkg.com/jquery-taggingjs@2.1.1/example/tag-basic-style.css)
+- [npm](https://www.npmjs.com/package/jquery-taggingjs) — `npm install jquery-taggingjs@2.2.0 jquery`
+- [Composer](https://packagist.org/packages/sniperwolf/taggingjs) — `composer require "sniperwolf/taggingjs:^2.2"`
+- Bower — `bower install taggingJS#2.2.0`
+- jsDelivr — [JavaScript](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/tagging.min.js) · [CSS](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/example/tag-basic-style.css)
+- UNPKG — [JavaScript](https://unpkg.com/jquery-taggingjs@2.2.0/tagging.min.js) · [CSS](https://unpkg.com/jquery-taggingjs@2.2.0/example/tag-basic-style.css)
 
 Upgrading from 1.x? Read the [migration notes](https://github.com/sniperwolf/taggingJS/blob/v2.0.0/CHANGELOG.md#upgrading-from-1x).
 
 ## Getting started
 
 Copy `tagging.min.js` and optionally `example/tag-basic-style.css` to your site.
+Composer installs these files under `vendor/sniperwolf/taggingjs/`.
 Load one copy of jQuery (3.7.1 or later in the 3.x or 4.x series) before the plugin.
 Use a container such as a `div` so taggingJS can insert the input and tags.
 
@@ -60,7 +62,7 @@ is empty. The example disables Space as a separator to allow multi-word topics.
 [Playground](https://sniperwolf.github.io/taggingJS/extras.html) ·
 [Classic demo](https://sniperwolf.github.io/taggingJS/) ·
 [Form example](https://sniperwolf.github.io/taggingJS/form.html) ·
-[CodePen 2.1.1](https://codepen.io/sniperwolf/pen/JoJPEwo) ·
+[CodePen 2.2.0](https://codepen.io/sniperwolf/pen/JoJPEwo) ·
 [Classic CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ)
 
 Open `example/extras.html` in the offline archive or run `npm run demo` there to try AJAX.
@@ -70,6 +72,20 @@ and that a second copy of jQuery did not replace the first. After loading,
 `typeof jQuery.fn.tagging` should return `"function"`.
 
 ## Optional features
+
+**[Tag validation](https://sniperwolf.github.io/taggingJS/validation.html)** — Both options are off by default in the core and full builds.
+Open `example/validation.html` in the offline archive to try both.
+
+```js
+$("#cities").tagging({
+    "no-spacebar": true,
+    trim: true,
+    validate: value => value.length >= 3
+});
+```
+
+The callback runs after the built-in checks. Rejected tags add no form field
+and trigger no `add:after` event. Always validate submitted values on the server.
 
 **Quick start** — Load the full build after jQuery or jQuery Slim. It initializes
 only elements marked with `data-tagging` or `data-tagging="true"` at DOM ready.
@@ -161,6 +177,8 @@ $(".topics").tagging({
 | `tags-input-name` | `"tag"` | Base field name. The plugin appends `[]`. |
 | `tags-limit` | `0` | Maximum number of tags, including initial and programmatic additions. Zero means unlimited. |
 | `case-sensitive` | `false` | Keep original case when true. Otherwise store and compare lowercase text. |
+| `trim` | `false` | Strip outer whitespace and skip empty tags. Keep internal spaces. Also available as `data-trim="true"`. |
+| `validate` | unset | JavaScript function `validate(value, editor)`. Return `true` synchronously to accept the normalized value. |
 | `tag-char` | `"#"` | Prefix displayed before the stored text. |
 | `no-duplicate-tag-char` | `false` | Strip one leading prefix before validation. A prefix alone creates no tag. |
 | `no-duplicate` | `true` | Reject repeated tags. |

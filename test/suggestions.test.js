@@ -60,6 +60,30 @@ for (const [jquery, files] of [
     });
 }
 
+it("validates a suggestion only on selection and hides trimmed duplicates", async () => {
+    await load(["tagging.full.min.js"]);
+    await page.evaluate(() => {
+        window.checked = [];
+        $("#box").text("Rome").tagging({
+            trim: true, suggestions: [" Rome ", " Rio ", " Rimini "],
+            validate(tag) {
+                checked.push(tag);
+                return tag.length > 3;
+            }
+        });
+    });
+    await input.fill("r");
+    assert.deepEqual(await page.getByRole("option").allTextContents(), [" Rio ", " Rimini "]);
+    assert.deepEqual(await page.evaluate(() => checked), ["rome"]);
+    await input.press("ArrowDown");
+    await input.press("Enter");
+    assert.deepEqual(await tags(), ["rome"]);
+    await input.fill("rim");
+    await page.getByRole("option").click();
+    assert.deepEqual(await tags(), ["rome", "rimini"]);
+    assert.deepEqual(await page.evaluate(() => checked), ["rome", "rio", "rimini"]);
+});
+
 it("announces Escape only when it dismisses suggestions and keeps the draft focused", async () => {
     await load();
     await page.evaluate(() => {

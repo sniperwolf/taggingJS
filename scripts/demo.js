@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const files = new Set([
-    "example/index.html", "example/form.html", "example/extras.html",
+    "example/index.html", "example/form.html", "example/extras.html", "example/validation.html",
     "example/screen.css", "example/form.css", "example/extras.css",
     "example/fonts/pt-sans.woff2", "example/fonts/glyphicons.woff",
     "example/tag-basic-style.css", "example/tag-themes.css", "example/tag-extras.css",
@@ -48,6 +48,7 @@ if (require.main === module) {
     server.listen(Number(process.env.PORT) || 0, "127.0.0.1", () => {
         const url = "http://127.0.0.1:" + server.address().port;
         console.log(url + "/example/extras.html");
+        console.log(url + "/example/validation.html");
         console.log(url + "/codepen/");
     });
 }
