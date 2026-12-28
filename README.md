@@ -1,18 +1,27 @@
 # taggingJS
 
+[![npm](https://img.shields.io/npm/v/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
+[![Tests](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml/badge.svg)](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml)
+[![Monthly downloads](https://img.shields.io/npm/dm/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
+
 A small jQuery plugin that turns a container into a tag editor. Each tag adds a
 hidden input to the surrounding form. The plugin works without a server or a build step.
 
-## Download 2.0.0
+## Download 2.1.0
 
-[Minified JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.0.0/tagging.min.js) ·
-[Optional CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.0.0/tag-basic-style.css) ·
-[Offline demos](https://github.com/sniperwolf/taggingJS/releases/download/v2.0.0/taggingjs-demo-2.0.0.tgz) ·
-[Release notes](https://github.com/sniperwolf/taggingJS/releases/tag/v2.0.0)
+[Core JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.0/tagging.min.js) ·
+[Full JS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.0/tagging.full.min.js) ·
+[Base CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.0/tag-basic-style.css) ·
+[Themes](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.0/tag-themes.css) ·
+[Extras CSS](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.0/tag-extras.css) ·
+[Offline demos](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.0/taggingjs-demo-2.1.0.tgz) ·
+[Release notes](https://github.com/sniperwolf/taggingJS/releases/tag/v2.1.0)
 
-- [npm](https://www.npmjs.com/package/jquery-taggingjs) — `npm install jquery-taggingjs@2.0.0 jquery`
-- Bower — `bower install taggingJS#2.0.0`
-- jsDelivr — [JavaScript](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.0.0/tagging.min.js) · [CSS](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.0.0/example/tag-basic-style.css)
+- [npm](https://www.npmjs.com/package/jquery-taggingjs) — `npm install jquery-taggingjs@2.1.0 jquery`
+- Bower — `bower install taggingJS#2.1.0`
+- jsDelivr — [JavaScript](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.0/tagging.min.js) · [CSS](https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.0/example/tag-basic-style.css)
+- UNPKG — [JavaScript](https://unpkg.com/jquery-taggingjs@2.1.0/tagging.min.js) · [CSS](https://unpkg.com/jquery-taggingjs@2.1.0/example/tag-basic-style.css)
 
 Upgrading from 1.x? Read the [migration notes](https://github.com/sniperwolf/taggingJS/blob/v2.0.0/CHANGELOG.md#upgrading-from-1x).
 
@@ -48,14 +57,59 @@ With the defaults, press Enter, comma or Space to add a tag. Moving focus away
 also commits the draft. Backspace and Delete remove the last tag when the field
 is empty. The example disables Space as a separator to allow multi-word topics.
 
-Try the [classic demo](https://sniperwolf.github.io/taggingJS/), inspect submitted
-values in the [form example](https://sniperwolf.github.io/taggingJS/form.html)
-or experiment on [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ).
-For offline use, extract the demo archive and open `index.html` or `form.html`.
+[Playground](https://sniperwolf.github.io/taggingJS/extras.html) ·
+[Classic demo](https://sniperwolf.github.io/taggingJS/) ·
+[Form example](https://sniperwolf.github.io/taggingJS/form.html) ·
+[Classic CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ)
+
+Open `example/extras.html` in the offline archive or run `npm run demo` there to try AJAX.
 
 If you see `tagging is not a function`, check that both scripts loaded in order
 and that a second copy of jQuery did not replace the first. After loading,
 `typeof jQuery.fn.tagging` should return `"function"`.
+
+## Optional features
+
+**Quick start** — Load the full build after jQuery or jQuery Slim. It initializes
+only elements marked with `data-tagging` or `data-tagging="true"` at DOM ready.
+
+```html
+<link rel="stylesheet" href="tag-basic-style.css">
+<link rel="stylesheet" href="tag-extras.css">
+<link rel="stylesheet" href="tag-themes.css">
+
+<div data-tagging data-theme="dark" data-clipboard="true"
+     data-placeholder="Add a city" data-suggestions='["Rome","Milan","Paris"]'></div>
+<script src="jquery.slim.min.js"></script>
+<script src="tagging.full.min.js"></script>
+```
+
+**Modular setup** — Keep the 2.7 kB gzip core and your existing initialization.
+Load selected modules before `.tagging()` or add `tagging.auto.js` last for HTML
+initialization. The full build includes all four scripts in under 4 KiB gzip,
+excluding jQuery and CSS.
+
+| File | How to enable it |
+| --- | --- |
+| `tagging.clipboard.min.js` | Set `clipboard: true`. In an empty field, paste two or more comma- or line-separated tags. Use Ctrl/Cmd+A then Ctrl/Cmd+C to copy them. Use `clipboard: { separator: ";" }` to change the separator. |
+| `tagging.suggestions.min.js` | Set `suggestions: ["Rome", "Milan"]`. Choose with ↑/↓ and Enter or click. Escape dismisses the list. Free typing still works. |
+| `example/tag-extras.css` | Load after the base style for the selection outline and suggestion menu. |
+| `example/tag-themes.css` | Load after the base style and set `data-theme` to `bootstrap`, `flat`, `dark` or `colored` on each editor. No CSS framework is required. |
+
+For a remote list, point the suggestions module at an endpoint returning a JSON
+array of strings. Only this mode sends the draft to a server, as a GET parameter
+named `q`. This example waits for two characters, then 200 ms of inactivity.
+
+```js
+$("#cities").tagging({
+    suggestions: { url: "/api/tags", minLength: 2, debounce: 200 },
+    "no-spacebar": true
+});
+```
+
+Use `{ items: ["Rome", "Milan"], minLength: 2 }` for a local minimum length.
+The menu shows up to six results. Use `allowed-words` to restrict submissions.
+Both modules use the same validation, events and hidden inputs as typed tags.
 
 ## Forms and events
 
