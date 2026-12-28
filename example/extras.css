@@ -59,6 +59,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; width: 16px; height: 
 .row { font-weight: 650; margin-bottom: 9px; }
 .row button { border: 0; padding: 6px; color: #555760; font-size: 13px; }
 #cities { padding: 10px 15px 15px; }
+#cities[data-theme=""] > .tag {
+	background: #ba5204;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+#cities[data-theme=""] .tag span { background: #963f06; }
+#cities[data-theme=""] .tag-i:hover { color: white; }
 .type-zone { max-width: 100%; font: inherit; }
 #help, #status { font-size: 14px; }
 .values {
