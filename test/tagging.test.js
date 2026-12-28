@@ -341,6 +341,9 @@ it("keeps long Classic tags readable at 320px in the playground and Pen", async 
         const tag = page.locator("#cities .tag").filter({ hasText: text });
         assert.ok(await tag.evaluate(el => [el, el.parentElement, document.documentElement]
             .every(node => node.scrollWidth <= node.clientWidth)), "Classic tag overflows");
+        await page.addStyleTag({ content: "#cities .tag-i { font-family: Verdana, sans-serif }" });
+        assert.ok(await tag.locator(".tag-i").evaluate(el => el.scrollWidth <= el.clientWidth),
+            "Wide removal glyph overflows its button");
         for (const part of [tag, tag.locator("span")]) {
             const [color, backgroundColor] = await part.evaluate(el => {
                 const style = getComputedStyle(el);
