@@ -625,6 +625,10 @@
             // Not specified any tags
             if ( ! $tag ) {
 
+                if ( ! self.tags.length ) {
+                    return "Error -> Tag not found";
+                }
+
                 // Retrieving the last
                 $tag = self.tags.pop();
 
