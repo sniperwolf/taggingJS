@@ -1,0 +1,27 @@
+.tagging-selected > .tag {
+	outline: 2px solid currentColor;
+	outline-offset: -3px;
+}
+
+/* Load after the base style to position suggestions below the editor. */
+.tagging:has(> .tagging-suggestions) { position: relative; }
+.tagging-suggestions {
+	position: absolute;
+	z-index: 1;
+	inset: 100% -1px auto;
+	margin-top: 5px;
+	padding: 4px;
+	background: #fff;
+	color: #233247;
+	border: 1px solid #8391a3;
+	border-radius: 6px;
+	box-shadow: 0 6px 15px #20304720;
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+.tagging-suggestions > div {
+	padding: .45em .65em;
+	border-radius: 3px;
+}
+.tagging-suggestions > div:hover { background: #e6eef7; }
+.tagging-suggestions > [aria-selected=true] { color: white; background: #245eb6; }

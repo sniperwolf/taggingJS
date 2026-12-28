@@ -1,14 +1,15 @@
-# taggingJS 2.0.0 demos
+# taggingJS 2.1.0 demos
 
-Try the [classic editor](https://sniperwolf.github.io/taggingJS/) or the
-[form preview](https://sniperwolf.github.io/taggingJS/form.html).
-Both demos load their scripts, styles and fonts from this branch.
+[Classic editor](https://sniperwolf.github.io/taggingJS/) ·
+[Form preview](https://sniperwolf.github.io/taggingJS/form.html) ·
+[Playground](https://sniperwolf.github.io/taggingJS/extras.html)
 
-See the [plugin documentation](https://github.com/sniperwolf/taggingJS#readme)
-and [migration notes](https://github.com/sniperwolf/taggingJS/blob/v2.0.0/CHANGELOG.md#upgrading-from-1x).
+The playground uses local suggestions. For AJAX, extract the
+[offline demos](https://github.com/sniperwolf/taggingJS/releases/download/v2.1.0/taggingjs-demo-2.1.0.tgz)
+and run `npm run demo` in the extracted folder.
 
 The files in `example/` remain available for existing links to the 1.3.3 demo.
-Use the [2.0.0 release](https://github.com/sniperwolf/taggingJS/releases/tag/v2.0.0)
-for new installations.
 
+[Documentation](https://github.com/sniperwolf/taggingJS#readme) ·
+[Release](https://github.com/sniperwolf/taggingJS/releases/tag/v2.1.0) ·
 [MIT license](LICENSE.md)
