@@ -9,21 +9,23 @@ npx playwright install --only-shell chromium
 npm run check
 ```
 
-- Edit `tagging.js` and add a focused regression in `test/tagging.test.js`.
-- Run `npm test` to exercise the checked-in source and minified file. Run
-  `npm run build` to regenerate the latter after changing the source.
-- Run `npm run check` to check the manifests and the minified file, then run
-  the browser suite. The tests use local jQuery files and require no server.
-- Run `npm run test:legacy` with the local Git tag `v1.3.3` present. It compares
-  the same interactions in both releases using jQuery 3.7.1. It also checks
-  the classic editor's size and pixels at rest, on hover and after adding a
-  tag at five viewport widths between 320 and 1280 px.
-  To compare with a different local jQuery 1.x, 2.x or 3.x file, pass its
-  path after `--`.
+- Edit the relevant source file and add a focused regression in `test/`.
+  Run `npm run build` to regenerate the minified core, modules and full build.
+- Run `npm run check` to verify manifests, generated files, gzip limits and
+  browser tests. Tests use local jQuery and start their own loopback server
+  for the playground. Run `npm run size` for raw, gzip and Brotli sizes in bytes.
+  The gzip limits are 2,720 bytes for the core and 4,096 for the full build,
+  excluding jQuery and CSS.
+- Run `npm run test:legacy` with local Git tags `v1.3.3` and `v2.0.0`.
+  It compares behavior with jQuery 3.7.1 and 4.1.0 respectively, then checks
+  the classic demo and the 2.0.0 form at five widths between 320 and 1280 px.
+  Pass a local jQuery path after `--` to override both defaults.
 - For WebKit, run `npx playwright install webkit` and `BROWSER=webkit npm test`.
-  On Linux use Playwright's `--with-deps` installer option if needed.
+  Repeat with `BROWSER=webkit npm run test:legacy`. On Linux use Playwright's `--with-deps` installer option if needed.
 - Open `example/index.html` locally for the classic demo and `example/form.html`
-  to check the submitted values. Both demos work offline after installation.
+  to check the submitted values. Run `npm run demo` to try `example/extras.html`
+  with local AJAX. All three pages work offline after installation, with AJAX
+  disabled when opening the playground directly.
 
 Keep the public API stable. Use the existing jQuery style, four spaces in JavaScript
 and Conventional Commits. Describe the affected behavior and the tests you ran.

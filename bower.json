@@ -1,6 +1,6 @@
 {
   "name": "taggingJS",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "main": ["tagging.js", "example/tag-basic-style.css"],
   "ignore": [
@@ -10,6 +10,7 @@
     "example/form.html",
     "example/form.css",
     "example/fonts",
+    "example/extras.*",
     "example/*.png",
     "extra",
     "scripts",
