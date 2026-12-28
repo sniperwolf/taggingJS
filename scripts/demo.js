@@ -15,8 +15,8 @@ const types = {
     ".woff": "font/woff", ".woff2": "font/woff2", ".md": "text/plain"
 };
 const cities = [
-    "Amsterdam", "Athens", "Barcelona", "Bari", "Berlin", "Bologna", "Boston",
-    "Brussels", "Catania", "Copenhagen", "Dublin", "Florence", "Kyoto", "Lisbon",
+    "Acireale", "Amsterdam", "Athens", "Barcelona", "Bari", "Berlin", "Bologna", "Boston",
+    "Brussels", "Copenhagen", "Dublin", "Florence", "Kyoto", "Lisbon",
     "London", "Madrid", "Melbourne", "Messina", "Miami", "Milan", "Montreal",
     "Naples", "New York", "Osaka", "Oslo", "Palermo", "Paris", "Porto", "Prague",
     "Ragusa", "Rio de Janeiro", "Rome", "Seoul", "Sydney", "Tokyo", "Venice", "Vienna"
@@ -26,6 +26,9 @@ function serve(req, res) {
     const { pathname, searchParams } = new URL(req.url, "http://127.0.0.1");
     if (pathname === "/") {
         res.writeHead(302, { Location: "/example/extras.html" }).end();
+    } else if (pathname === "/codepen" || pathname === "/codepen/") {
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(require("../extra/codepen/preview")());
     } else if (pathname === "/api/tags") {
         const q = (searchParams.get("q") || "").toLowerCase();
         res.writeHead(200, { "Content-Type": "application/json" });
@@ -43,7 +46,9 @@ function serve(req, res) {
 if (require.main === module) {
     const server = http.createServer(serve);
     server.listen(Number(process.env.PORT) || 0, "127.0.0.1", () => {
-        console.log("http://127.0.0.1:" + server.address().port + "/example/extras.html");
+        const url = "http://127.0.0.1:" + server.address().port;
+        console.log(url + "/example/extras.html");
+        console.log(url + "/codepen/");
     });
 }
 

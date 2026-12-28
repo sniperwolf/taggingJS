@@ -1,0 +1,49 @@
+<main>
+	<header>
+		<strong><span aria-hidden="true">#</span> taggingJS <small>2.1.0</small></strong>
+		<label>Theme
+			<select id="theme">
+				<option value="colored">Colored</option>
+				<option value="classic">Classic</option>
+				<option value="bootstrap">Bootstrap</option>
+				<option value="flat">Flat</option>
+				<option value="dark">Dark</option>
+			</select>
+		</label>
+	</header>
+
+	<form>
+		<svg viewBox="0 0 174 68" aria-hidden="true">
+			<path d="M5 53C50 65 96 10 69 14S59 97 136 25" fill="none" stroke="#697188" stroke-width="2" stroke-dasharray="4 5"/>
+			<circle cx="5" cy="53" r="4" fill="#dc5d16"/>
+			<path fill="#ed722e" d="M118 19 170 3l-21 50-8-23z"/>
+			<path fill="#aa400b" d="m141 30-10 11 4-14 35-24z"/>
+		</svg>
+		<h1><label for="city">Cities to visit</label></h1>
+		<p id="hint">Type <b>pa</b> for suggestions. Use ↑ ↓ to choose and Enter to add.</p>
+
+		<div id="cities" data-tagging data-theme="colored" data-clipboard="true"
+			data-suggestions='["Acireale","Berlin","Kyoto","Lisbon","London","Milan","New York","Oslo","Palermo","Paris","Porto","Rome","Tokyo","Venice"]'
+			data-tags-input-name="cities" data-placeholder="Add a city…"
+			data-no-spacebar="true" data-tag-on-blur="false" data-edit-on-delete="false"
+			data-case-sensitive="true" data-no-duplicate-callback="false">Lisbon, Kyoto, Acireale</div>
+
+		<div class="result">
+			<code>cities[]</code>
+			<output for="city"></output>
+			<button type="reset">Reset</button>
+		</div>
+	</form>
+
+	<footer>
+		<div>
+			<h2>Paste a list</h2>
+			<p>Select and copy this sample, then paste it into the empty input.</p>
+			<code class="sample">Oslo, Paris, Rome</code>
+		</div>
+		<div>
+			<h2>Copy all tags</h2>
+			<p>Focus the empty input. Use <kbd>⌘ A</kbd> then <kbd>⌘ C</kbd> on Mac, or <kbd>Ctrl A</kbd> then <kbd>Ctrl C</kbd> elsewhere.</p>
+		</div>
+	</footer>
+</main>
