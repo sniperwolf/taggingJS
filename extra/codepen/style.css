@@ -11,7 +11,7 @@ header, strong, header label, .result {
 	align-items: center;
 	gap: 10px;
 }
-header { justify-content: space-between; margin-bottom: 20px; }
+header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px; }
 strong { font-size: 19px; letter-spacing: -.6px; }
 strong span {
 	width: 32px;
@@ -45,6 +45,7 @@ p { margin-top: 7px; }
 	overflow-wrap: anywhere;
 }
 #cities[data-theme=classic] .tag span { background: #963f06; }
+#cities[data-theme=classic] .tag-i { padding-inline: 0; }
 #cities[data-theme=classic] .tag-i:hover { color: white; }
 .result {
 	align-items: baseline;
