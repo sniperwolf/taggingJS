@@ -60,6 +60,7 @@ is empty. The example disables Space as a separator to allow multi-word topics.
 [Playground](https://sniperwolf.github.io/taggingJS/extras.html) ·
 [Classic demo](https://sniperwolf.github.io/taggingJS/) ·
 [Form example](https://sniperwolf.github.io/taggingJS/form.html) ·
+[CodePen 2.1.0](https://codepen.io/sniperwolf/pen/JoJPEwo) ·
 [Classic CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ)
 
 Open `example/extras.html` in the offline archive or run `npm run demo` there to try AJAX.
