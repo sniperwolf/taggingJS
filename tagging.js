@@ -1,4 +1,4 @@
-// taggingJS v2.1.1
+// taggingJS v2.2.0
 
 // Copyright (c) 2014 Fabrizio Fallico
 
@@ -25,7 +25,7 @@
         extensions = Object.create( null );
 
     function keyValue( key ) {
-        return typeof key === "number" && keyNames[ key ] ? keyNames[ key ] : key;
+        return ( typeof key === "number" && keyNames[ key ] ) || key;
     }
 
     // Decode character references in display options only. Never parse a tag as HTML.
@@ -43,34 +43,22 @@
      * @param obj elem     DOM object of tag box
      * @param obj options  Custom JS options
      */
-    var Tagging = function( elem, options ) {
+    function Tagging( elem, options ) {
         this.elem    = elem;          // The tag box
         this.$elem   = $( elem );     // jQuerify tag box
         this.options = options;       // JS custom options
         this.tags = [];               // Here we store all tags
-        this.keys = $.extend( true, {}, this.keys );
-    };
+        // Each editor can change its bindings independently.
+        this.keys = {
+            add: { comma: 188, enter: 13, spacebar: 32 },
+            remove: { del: 46, backspace: 8 }
+        };
+    }
 
     /**
      * taggingJS Prototype
      */
     Tagging.prototype = {
-        // All special Keys
-        keys: {
-            // Special keys to add a tag
-            add: {
-                comma:    188,
-                enter:    13,
-                spacebar: 32
-            },
-
-            // Special keys to remove last tag
-            remove: {
-                del: 46,
-                backspace: 8
-            }
-        },
-
         // Default options
         defaults: {
             "allowed-words": [],                            // Empty allows any tag
@@ -104,12 +92,16 @@
             "tags-input-name": "tag",                       // Name to use as name="" in single tags (by default tag[])
             "tag-on-blur": true,                            // Add the current tag if user clicks away from type-zone
             "tags-limit": 0,                                // Limit the number of tags that can be added, zero means no limit
+            "trim": false,                                  // Strip outer whitespace from tag values
             "type-zone-class": "type-zone"                  // Class of the type-zone
         },
 
         // Use the same comparison for configured words and incoming tags.
-        normalize: function( text ) {
+        normalize: function( text, literal ) {
             text = String( text );
+            if ( this.config.trim && !literal ) {
+                text = text.trim();
+            }
             return this.config[ "case-sensitive" ] ? text : text.toLowerCase();
         },
 
@@ -145,17 +137,24 @@
                 return false;
             }
 
-            if ( !existing && config[ "no-duplicate-tag-char" ] && prefix && text.indexOf( prefix ) === 0 ) {
-                text = text.slice( prefix.length );
-                if ( !text ) {
-                    return false;
+            if ( !existing && config[ "no-duplicate-tag-char" ] && prefix ) {
+                // Allow spaces on either side of the prefix without changing its case.
+                if ( config.trim ) {
+                    text = String( text ).trim();
+                }
+                if ( text.indexOf( prefix ) === 0 ) {
+                    text = text.slice( prefix.length );
                 }
             }
 
             text = self.normalize( text );
+            if ( !text ) {
+                return false;
+            }
 
             for ( l = 0; l < forbidden.length; l++ ) {
-                if ( text.indexOf( self.normalize( forbidden[ l ] ) ) >= 0 ) {
+                // Spaces can be significant in a forbidden substring.
+                if ( text.indexOf( self.normalize( forbidden[ l ], true ) ) >= 0 ) {
                     return self.rejectTag( "forbidden-words", text );
                 }
             }
@@ -170,6 +169,11 @@
                 return tag.pure_text === text;
             }) ) {
                 return self.rejectTag( "no-duplicate", text );
+            }
+
+            // Only a synchronous acceptance can create a tag or a form field.
+            if ( typeof config.validate === "function" && config.validate( text, self ) !== true ) {
+                return false;
             }
 
             // Labels and tag values are plain text, including any markup characters.
@@ -368,19 +372,15 @@
          * @return $_obj   The jQuerify tag box
          */
         init: function() {
-            // console.log( 'init' );
-
-            var init_text, self, name, config;
-
-            self = this;
+            var name, self = this, config, init_text;
 
             // Data attributes take precedence over JavaScript options.
             config = self.config = $.extend( {}, self.defaults, self.options, self.getDataOptions() );
             config[ "tag-char" ] = label( config[ "tag-char" ] );
             config[ "close-char" ] = label( config[ "close-char" ] );
-            config[ "forbidden-chars" ] = config[ "forbidden-chars" ] || [];
-            config[ "forbidden-words" ] = config[ "forbidden-words" ] || [];
-            config[ "allowed-words" ] = config[ "allowed-words" ] || [];
+            [ "forbidden-chars", "forbidden-words", "allowed-words" ].forEach(function( option ) {
+                config[ option ] = config[ option ] || [];
+            });
 
             // Pre-existent text
             init_text = self.$elem.text();
@@ -433,13 +433,14 @@
 
         keydown: function( event ) {
             var name, key,
+                original = event.originalEvent || event,
                 input = this.valInput(),
                 code = event.which || event.keyCode,
-                pressed = event.key || ( event.originalEvent && event.originalEvent.key ) || keyNames[ code ],
+                pressed = event.key || original.key || keyNames[ code ],
                 forbidden = this.config[ "forbidden-chars" ],
                 keys = input ? this.keys.add : this.getSpecialKeys();
 
-            if ( event.isComposing || ( event.originalEvent && event.originalEvent.isComposing ) || code === 229 ) {
+            if ( event.isComposing || original.isComposing || code === 229 ) {
                 return;
             }
 
@@ -460,7 +461,7 @@
                     event.preventDefault();
                     if ( input ) {
                         this.add();
-                    } else if ( name in this.keys.remove ) {
+                    } else {
                         this.remove();
                     }
                     return;
