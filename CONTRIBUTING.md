@@ -26,6 +26,8 @@ npm run check
   to check the submitted values. Run `npm run demo` to try `example/extras.html`
   with local AJAX. All three pages work offline after installation, with AJAX
   disabled when opening the playground directly.
+- The same server previews the [second CodePen](extra/codepen/README.md)
+  at `/codepen/` with local scripts and styles. Keep the classic Pen separate.
 
 Keep the public API stable. Use the existing jQuery style, four spaces in JavaScript
 and Conventional Commits. Describe the affected behavior and the tests you ran.

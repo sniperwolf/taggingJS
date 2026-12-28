@@ -319,17 +319,24 @@ it("loads the offline example and updates the form preview", async () => {
     }
 });
 
+async function restoreAcireale(page, field) {
+    await page.getByRole("button", { name: "Remove Acireale" }).click();
+    await field.fill("aci");
+    await page.getByRole("option", { name: "Acireale", exact: true }).click();
+}
+
 it("keeps the playground functional offline, with only AJAX disabled", async t => {
     const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 760 } });
     t.after(() => page.close());
     await page.goto(pathToFileURL("example/extras.html").href);
     const field = page.getByLabel("Cities", { exact: true });
+    await restoreAcireale(page, field);
     await field.fill("mi");
     assert.equal(await page.getByLabel("AJAX").isDisabled(), true);
     assert.deepEqual(await page.getByRole("option").allTextContents(), ["Milan"]);
     await field.press("ArrowDown");
     await field.press("Enter");
-    assert.deepEqual(JSON.parse(await page.locator("output").textContent()), ["Lisbon", "Kyoto", "Catania", "Milan"]);
+    assert.deepEqual(JSON.parse(await page.locator("output").textContent()), ["Lisbon", "Kyoto", "Acireale", "Milan"]);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
@@ -352,10 +359,38 @@ it("switches sources without losing the draft, searches localhost and resets the
     assert.equal(await field.inputValue(), "mi");
     await field.focus();
     await page.getByRole("option", { name: "Miami" }).click();
-    assert.deepEqual(await output(), ["Lisbon", "Kyoto", "Catania", "Miami"]);
+    assert.deepEqual(await output(), ["Lisbon", "Kyoto", "Acireale", "Miami"]);
+    await restoreAcireale(page, field);
+    assert.deepEqual(await output(), ["Lisbon", "Kyoto", "Miami", "Acireale"]);
     assert.equal(await page.locator("#cities").getAttribute("data-theme"), "dark");
     await page.getByRole("button", { name: "Reset" }).click();
     await page.locator('[data-theme="colored"]').waitFor();
-    assert.deepEqual(await output(), ["Lisbon", "Kyoto", "Catania"]);
+    assert.deepEqual(await output(), ["Lisbon", "Kyoto", "Acireale"]);
     assert.equal(await page.getByLabel("Local list").isChecked(), true);
+});
+
+it("runs the standalone Pen offline with themes, local suggestions and reset", async t => {
+    const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 720 } });
+    t.after(() => page.close());
+    page.setDefaultTimeout(5000);
+    const requests = [];
+    page.on("request", request => requests.push(request.url()));
+    await page.setContent(require("../extra/codepen/preview")());
+    const field = page.getByRole("combobox", { name: "Cities to visit" });
+    await field.waitFor();
+    const initial = ["Lisbon", "Kyoto", "Acireale"];
+    const values = async () => JSON.parse(await page.locator("output").textContent());
+    assert.deepEqual(await values(), initial);
+    await page.getByLabel("Theme").selectOption("dark");
+    assert.equal(await page.locator("#cities").getAttribute("data-theme"), "dark");
+    await restoreAcireale(page, field);
+    await field.fill("pa");
+    assert.deepEqual(await page.getByRole("listbox").getByRole("option").allTextContents(), ["Palermo", "Paris"]);
+    await field.press("ArrowDown");
+    await field.press("Enter");
+    assert.deepEqual(await values(), [...initial, "Palermo"]);
+    await page.getByRole("button", { name: "Reset" }).click();
+    assert.deepEqual(await values(), initial);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(requests, []);
 });

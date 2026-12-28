@@ -163,7 +163,7 @@ it("sends an encoded query after debounce, ignores stale replies and tolerates f
 it("only auto-starts marked editors with the full bundle and combines both modules", async () => {
     await page.evaluate(() => {
         document.querySelector("#box").outerHTML = `<div id="box" data-tagging data-clipboard="true"
-            data-suggestions='["Messina","Milan"]'>Catania</div>
+            data-suggestions='["Messina","Milan"]'>Acireale</div>
             <div class="tagging-js"></div><div data-tagging="false"></div><div data-tagging="true"></div>`;
     });
     await load(["tagging.full.min.js"]);
@@ -179,7 +179,7 @@ it("only auto-starts marked editors with the full bundle and combines both modul
     assert.deepEqual(await page.getByRole("option").allTextContents(), ["Messina"]);
     await input.press("ArrowDown");
     await input.press("Enter");
-    assert.deepEqual(await tags(), ["catania", "milan", "ragusa", "messina"]);
+    assert.deepEqual(await tags(), ["acireale", "milan", "ragusa", "messina"]);
 });
 
 it("offers HTML opt-in with just the core and auto-init on jQuery Slim", async () => {
