@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1
+
+- Announce “Suggestions closed” to screen readers when Escape dismisses an open
+  list. The draft and keyboard focus stay in the input.
+
 ## 2.1.0
 
 - Add four optional CSS themes for individual editors ([#2](https://github.com/sniperwolf/taggingJS/issues/2)).
