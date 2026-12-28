@@ -1,0 +1,252 @@
+const assert = require("node:assert/strict");
+const { before, after, beforeEach, afterEach, describe, it } = require("node:test");
+const { pathToFileURL } = require("node:url");
+const playwright = require("playwright");
+
+let browser;
+before(async () => {
+    browser = await playwright[process.env.BROWSER || "chromium"].launch();
+});
+after(async () => browser?.close());
+
+for (const jquery of ["jquery371", "jquery3", "jquery"]) {
+    for (const file of ["tagging.js", "tagging.min.js"]) {
+        const version = require("../node_modules/" + jquery + "/package.json").version;
+        describe("jQuery " + version + " / " + file, () => {
+            let page, errors;
+
+            beforeEach(async () => {
+                page = await browser.newPage();
+                errors = [];
+                page.on("pageerror", error => errors.push(error.message));
+                page.on("dialog", dialog => {
+                    errors.push(dialog.message());
+                    return dialog.dismiss();
+                });
+                await page.setContent('<form><div id="box"></div><input id="next"></form>');
+                await page.addScriptTag({ path: "node_modules/" + jquery + "/dist/jquery.min.js" });
+                await page.addScriptTag({ path: file });
+            });
+
+            afterEach(async () => {
+                await page.close();
+                assert.deepEqual(errors, []);
+            });
+
+            it("removes the last tag only once and stays usable when empty", async () => {
+                const result = await page.evaluate(() => {
+                    const removed = [];
+                    const box = $("#box").text("first").on("remove:after", (_, text) => removed.push(text));
+                    box.tagging();
+                    const press = key => box.find(".type-zone").trigger($.Event("keydown", { key }));
+                    press("Backspace");
+                    box.tagging("emptyInput");
+                    press("Backspace");
+                    press("Delete");
+                    const missing = box.tagging("remove");
+                    box.tagging("add", "next");
+                    press("Delete");
+                    return [removed, missing, box.tagging("getTags")];
+                });
+                assert.deepEqual(result, [["first", "next"], "Error -> Tag not found", []]);
+            });
+
+            it("removes by literal text including spaces and punctuation", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box");
+                    box.tagging({ "edit-on-delete": false });
+                    const names = ["New York", 'say "hi" [1]', "c++"];
+                    box.tagging("add", names);
+                    box.tagging("remove", names);
+                    return [box.tagging("getTags"), box.find(".tag").length];
+                });
+                assert.deepEqual(result, [[], 0]);
+            });
+
+            it("allows silent validation failures for punctuation and duplicates", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box");
+                    box.tagging({ "forbidden-chars-callback": null, "no-duplicate-callback": null });
+                    box.find(".type-zone").val("x.").trigger($.Event("keydown", { key: "Enter" }));
+                    box.tagging("add", ["ok", "OK"]);
+                    return box.tagging("getTags");
+                });
+                assert.deepEqual(result, ["ok"]);
+            });
+
+            it("keeps configured separators usable and validates pasted input on blur", async () => {
+                await page.evaluate(() => {
+                    $("#box").tagging({ "forbidden-chars": [",", "."], "forbidden-chars-callback": null });
+                });
+                const input = page.locator(".type-zone");
+                await input.fill("one");
+                await input.press(",");
+                await input.press(".");
+                assert.equal(await input.inputValue(), "");
+                await input.fill("bad.value");
+                await page.locator("#next").focus();
+                assert.deepEqual(await page.evaluate(() => $("#box").tagging("getTags")), ["one"]);
+            });
+
+            it("respects false, zero and empty data attributes", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box").attr({
+                        "data-tag-on-blur": "false", "data-tags-limit": "0", "data-tag-char": ""
+                    });
+                    box.tagging({ "tag-on-blur": true, "tags-limit": 1 });
+                    box.find(".type-zone").val("draft").trigger("focusout");
+                    const before = box.tagging("getTags");
+                    box.tagging("add", ["one", "two"]);
+                    return [before, box.tagging("getTags"), box.find(".tag span").text()];
+                });
+                assert.deepEqual(result, [[], ["one", "two"], ""]);
+            });
+
+            it("initializes and resets without stealing focus", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box").text("one, two");
+                    $("#next").trigger("focus");
+                    box.tagging();
+                    const initial = document.activeElement.id;
+                    box.tagging("reset");
+                    box.tagging("removeAll");
+                    return [initial, document.activeElement.id, box.tagging("getTags")];
+                });
+                assert.deepEqual(result, ["next", "next", []]);
+            });
+
+            it("normalizes the optional prefix before checking allowed words", async () => {
+                const result = await page.evaluate(() => {
+                    const rejected = [];
+                    const box = $("#box");
+                    box.tagging({
+                        "allowed-words": ["Green"], "no-duplicate-tag-char": true,
+                        "allowed-words-callback": msg => rejected.push(msg[0])
+                    });
+                    box.tagging("add", ["#GREEN", "red", "#"]);
+                    return [box.tagging("getTags"), rejected];
+                });
+                assert.deepEqual(result, [["green"], ["Tag not allowed: 'red'."]]);
+            });
+
+            it("keeps literal text in sync with form fields and events", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box").text("First").attr("data-tags-input-name", "topics");
+                    const events = [];
+                    box.on("add:after remove:after", (event, text, instance) => {
+                        events.push([event.type, text, instance.getTags().length]);
+                    });
+                    box.tagging({ "no-duplicate-callback": null });
+                    box.tagging("add", ["FIRST", "<b>Tea</b> & Coffee"]);
+                    box.tagging("remove", "first");
+                    return [
+                        box.find(".tag").text(), new FormData(document.forms[0]).getAll("topics[]"), events
+                    ];
+                });
+                assert.deepEqual(result, [
+                    "# <b>tea</b> & coffee×", ["<b>tea</b> & coffee"],
+                    [["add:after", "first", 1], ["add:after", "<b>tea</b> & coffee", 2],
+                        ["remove:after", "first", 1]]
+                ]);
+            });
+
+            it("keeps duplicate tags independent and enforces the limit", async () => {
+                await page.evaluate(() => {
+                    const box = $("#box");
+                    box.tagging({ "no-duplicate": false, "tags-limit": 2, "edit-on-delete": false });
+                    box.tagging("add", ["same", "same", "excess"]);
+                });
+                assert.equal(await page.locator(".type-zone").isVisible(), false);
+                await page.locator(".tag-i").first().click();
+                assert.equal(await page.locator(".type-zone").isVisible(), true);
+                assert.deepEqual(await page.evaluate(() => $("#box").tagging("getTags")), ["same"]);
+                assert.equal(await page.locator(".tag").count(), 1);
+            });
+
+            it("commits on blur once and lets focus move to the next field", async () => {
+                await page.evaluate(() => {
+                    $("#box").tagging({ placeholder: "A tag" });
+                });
+                const input = page.getByPlaceholder("A tag");
+                await input.fill("Coffee");
+                await input.press("Tab");
+                assert.deepEqual(await page.evaluate(() => [
+                    document.activeElement.id, $("#box").tagging("getTags")
+                ]), ["next", ["coffee"]]);
+            });
+
+            it("uses the typed character and isolates custom keys between boxes", async () => {
+                const result = await page.evaluate(() => {
+                    const a = $("#box"), b = $("<div>").appendTo("body");
+                    a.add(b).tagging();
+                    const input = a.find(".type-zone");
+                    const key = (key, which) => input.trigger($.Event("keydown", { key, which }));
+                    input.val("one");
+                    key("Б", 188);
+                    const draft = input.val();
+                    key(",", 191);
+                    a.tagging("addSpecialKeys", ["add", { arrow: 37, pipe: "|" }]);
+                    input.val("two");
+                    key("ArrowLeft", 37);
+                    input.val("three");
+                    key("|", 220);
+                    a.tagging("removeSpecialKeys", ["add", [37, "|", 188]]);
+                    input.val("four");
+                    key(",", 188);
+                    key("ArrowLeft", 37);
+                    key("|", 220);
+                    return [draft, a.tagging("getTags"), input.val(), b.tagging("getSpecialKeys")];
+                });
+                assert.deepEqual(result, ["one", ["one", "two", "three"], "four", {
+                    comma: ",", enter: "Enter", spacebar: " ", del: "Delete", backspace: "Backspace"
+                }]);
+            });
+
+            it("supports case-sensitive lists, forbidden words and multi-character prefixes", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box");
+                    box.tagging({
+                        "tag-char": "++", "no-duplicate-tag-char": true, "case-sensitive": true,
+                        "allowed-words": ["OK", "Oops"], "allowed-words-callback": null,
+                        "forbidden-words": ["ops"], "forbidden-words-callback": null
+                    });
+                    box.tagging("add", ["++OK", "ok", "Oops", "++"]);
+                    return box.tagging("getTags");
+                });
+                assert.deepEqual(result, ["OK"]);
+            });
+
+            it("refreshes without splitting existing tags and can be destroyed and reused", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box");
+                    box.tagging({ "no-duplicate-tag-char": true });
+                    box.tagging("add", ["one, two", "##green"]);
+                    box.tagging();
+                    box.tagging("refresh");
+                    const refreshed = box.tagging("getTags");
+                    box.tagging("destroy");
+                    const remaining = box.children().length;
+                    box.tagging();
+                    box.tagging("add", "new");
+                    return [refreshed, remaining, box.tagging("getTags")];
+                });
+                assert.deepEqual(result, [["one, two", "#green"], 0, ["new"]]);
+            });
+        });
+    }
+}
+
+it("loads the offline example and updates the form preview", async () => {
+    const page = await browser.newPage({ offline: true });
+    try {
+        await page.goto(pathToFileURL("example/index.html").href);
+        const input = page.getByLabel("Tags", { exact: true });
+        await input.fill("Demo");
+        await input.press("Enter");
+        assert.equal(await page.locator("output").textContent(), '["jquery","javascript","demo"]');
+        await input.press("Backspace");
+        assert.equal(await page.locator("output").textContent(), '["jquery","javascript"]');
+    } finally {
+        await page.close();
+    }
+});

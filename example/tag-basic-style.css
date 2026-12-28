@@ -30,16 +30,20 @@
 }
 
 .tag .tag-i {
+	background: transparent;
+	border: 0;
 	color: white;
 	cursor: pointer;
+	font: inherit;
 	font-size: 1.3em;
-	height: 0;
-	line-height: 0.1em;
+	line-height: 1;
+	padding: 0;
 	position: absolute;
-	right: 5px;
-	top: 0.7em;
+	right: 0;
+	top: 0;
+	bottom: 0;
 	text-align: center;
-	width: 10px;
+	width: 20px;
 }
 
 .tag .tag-i:hover {
@@ -55,6 +59,11 @@
 	display: inline-block;
 }
 
-.type-zone:focus {
+.tagging:focus-within {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.tagging:focus-within .type-zone:focus {
 	outline: none;
 }
