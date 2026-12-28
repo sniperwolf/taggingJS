@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>taggingJS · Form example</title>
+	<link rel="stylesheet" href="tag-basic-style.css">
+	<link rel="stylesheet" href="form.css">
+</head>
+<body>
+	<main>
+		<h1><span aria-hidden="true">#</span>taggingJS</h1>
+		<p>Try the jQuery tag input and see what your form would send.</p>
+		<form>
+			<label for="tag-input">Tags</label>
+			<div id="tags" class="tagging-js" data-tags-input-name="tags">jquery, javascript</div>
+			<p id="help">Press Enter, Comma or Space to add a tag. When the input is empty, press Backspace or Delete to remove the last tag.</p>
+
+			<label for="values">Form values for <code>tags[]</code></label>
+			<output id="values" for="tag-input"></output>
+		</form>
+	</main>
+
+	<script src="jquery.min.js"></script>
+	<script src="tagging.min.js"></script>
+	<script>
+		const form = document.querySelector("form");
+		const box = $("#tags");
+
+		function showValues() {
+			const tags = new FormData(form).getAll("tags[]");
+			document.querySelector("#values").value = JSON.stringify(tags);
+		}
+
+		form.addEventListener("submit", event => event.preventDefault());
+		box.tagging({ "placeholder": "Add a tag", "edit-on-delete": false });
+		box.find(".type-zone").attr({ id: "tag-input", "aria-describedby": "help" });
+		box.on("add:after remove:after", showValues);
+		showValues();
+	</script>
+</body>
+</html>
