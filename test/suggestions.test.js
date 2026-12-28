@@ -52,12 +52,43 @@ for (const [jquery, files] of [
         await input.press("Enter");
         assert.equal(await input.getAttribute("aria-activedescendant"), null);
         assert.equal(await input.getAttribute("aria-expanded"), "false");
+        assert.equal(await page.getByRole("status").textContent(), "");
         await input.fill("yo");
         await page.getByRole("option").click();
         await page.locator("#next").focus();
         assert.deepEqual(await tags(), ["rome", "ronda", "new york"]);
     });
 }
+
+it("announces Escape only when it dismisses suggestions and keeps the draft focused", async () => {
+    await load();
+    await page.evaluate(() => {
+        $("#box").tagging({ suggestions: ["Palermo", "Paris"] });
+    });
+    const status = page.getByRole("status");
+    assert.equal(await status.count(), 1);
+    await input.press("Escape");
+    assert.equal(await status.textContent(), "");
+
+    for (const draft of ["p", "pa"]) {
+        await input.fill(draft);
+        assert.equal(await status.textContent(), "");
+        if (draft === "pa") {
+            await input.press("ArrowDown");
+            assert.ok(await input.getAttribute("aria-activedescendant"));
+        }
+        await input.press("Escape");
+        assert.equal(await status.textContent(), "Suggestions closed");
+        assert.equal(await input.getAttribute("aria-expanded"), "false");
+        assert.equal(await input.getAttribute("aria-activedescendant"), null);
+        assert.equal(await input.evaluate(field => field === document.activeElement), true);
+        assert.equal(await input.inputValue(), draft);
+        assert.deepEqual(await tags(), []);
+    }
+
+    await page.evaluate(() => { $("#box").tagging("destroy"); });
+    assert.equal(await page.locator("#box [role=status]").count(), 0);
+});
 
 it("respects validation, composition, literal labels, Escape, Tab and plain Enter", async () => {
     await load();
@@ -148,6 +179,7 @@ it("sends an encoded query after debounce, ignores stale replies and tolerates f
     await input.fill("ru");
     await requested(4);
     await input.press("Escape");
+    assert.equal(await page.getByRole("status").textContent(), "");
     await page.evaluate(() => requests[3].reply(["Rugby"]));
     assert.equal(await input.getAttribute("aria-expanded"), "false");
     await input.fill("ca");

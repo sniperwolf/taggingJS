@@ -1,6 +1,6 @@
 {
   "name": "jquery-taggingjs",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "A jQuery tag input with keyboard controls, validation and form fields.",
   "license": "MIT",
   "author": "Fabrizio Fallico (https://github.com/sniperwolf)",
