@@ -86,6 +86,15 @@ it("validates plain text lists like typed tags and submits only accepted values"
     assert.equal(await input.isVisible(), false);
 });
 
+it("continues a paste after custom validation rejects a tag", async () => {
+    await page.evaluate(() => {
+        $("#box").tagging({ clipboard: true, validate: tag => tag.length > 2 });
+    });
+    assert.equal(await transfer(input, "paste", " Tea, no, Green Tea "), true);
+    assert.deepEqual(await page.evaluate(() => new FormData(document.forms[0]).getAll("tag[]")),
+        ["tea", "green tea"]);
+});
+
 it("uses the literal separator for both paste and copy", async () => {
     await page.evaluate(() => {
         $("#box").tagging({ clipboard: { separator: "|" } });

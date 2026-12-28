@@ -1,7 +1,7 @@
-# taggingJS 2.1.1 · Cities to visit
+# taggingJS · Cities to visit
 
 [Cities to visit](https://codepen.io/sniperwolf/pen/JoJPEwo) shows HTML auto-init,
-themes, local suggestions, clipboard shortcuts and live form values.
+themes, local suggestions, clipboard shortcuts, trimming and live form values.
 Keep the [classic Pen](https://codepen.io/sniperwolf/pen/rNVrYJ) separate.
 
 ## Local review
@@ -20,14 +20,14 @@ and load the resources below in order.
 
 **CSS**
 
-1. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.1/example/tag-basic-style.css`
-2. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.1/example/tag-themes.css`
-3. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.1/example/tag-extras.css`
+1. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/example/tag-basic-style.css`
+2. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/example/tag-themes.css`
+3. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/example/tag-extras.css`
 
 **JavaScript**
 
 1. `https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.slim.min.js`
-2. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.1.1/tagging.full.min.js`
+2. `https://cdn.jsdelivr.net/gh/sniperwolf/taggingJS@2.2.0/tagging.full.min.js`
 
 For remote suggestions, replace the `data-suggestions` array with a JSON object
 such as `{"url":"https://example.org/cities","minLength":2}`. Use an endpoint

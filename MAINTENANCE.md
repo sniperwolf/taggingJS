@@ -68,6 +68,7 @@ review date. These counts reflect known dependency advisories at that time.
 | [GitHub](https://github.com/sniperwolf/taggingJS/releases/tag/v2.0.0) | The release tag follows the merge of [#64](https://github.com/sniperwolf/taggingJS/pull/64). Attach tested builds and offline examples for each new tag. |
 | [Pages](https://sniperwolf.github.io/taggingJS/) and [CodePen](https://codepen.io/sniperwolf/pen/rNVrYJ) | Keep the classic examples pinned. Check a local copy before changing either. Static demos need a separate endpoint for AJAX. |
 | [npm](https://www.npmjs.com/package/jquery-taggingjs) | Publish as `jquery-taggingjs`. The unscoped `taggingjs` package belongs to a fork. Verify the installed archive and versioned UNPKG URLs. |
+| [Packagist](https://packagist.org/packages/submit) | Submit this repository once the first release with `composer.json` is tagged. Enable GitHub updates and verify `composer require sniperwolf/taggingjs:^2.2` in an empty project before announcing it. |
 | [Bower](https://registry.bower.io/packages/taggingJS) and [jsDelivr](https://data.jsdelivr.com/v1/package/gh/sniperwolf/taggingJS) | Both use the Git tags. Check a pinned installation and compare the scripts and CSS with the release. |
 | [jQuery](https://plugins.jquery.com/) | The registry is archived. Keep the legacy manifest in sync for existing tools. |
 | [cdnjs](https://github.com/cdnjs/packages/pull/2363) | Follow the package request. Check the file list for optional bundles and CSS before advertising links. |

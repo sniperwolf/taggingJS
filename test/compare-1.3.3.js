@@ -7,7 +7,7 @@ function fromTag(tag, path) {
     return execFileSync("git", ["show", tag + ":" + path], { encoding: "utf8" });
 }
 
-function legacyCases(modern) {
+function legacyCases({ modern, extensions }) {
     const results = {};
     function check(name, run) {
         const form = $("<form><div></div><input id='next'></form>").appendTo("body");
@@ -133,6 +133,27 @@ function legacyCases(modern) {
     });
 
     if (!modern) return results;
+
+    check("untrimmed defaults, events and submitted values", box => {
+        const added = [];
+        box.on("add:after", (_, text) => added.push(text));
+        box.text(" Tea ").tagging({ "no-duplicate-callback": null });
+        box.tagging("add", ["Tea", "   ", " New  York "]);
+        box.find(".type-zone").val(" Coffee  ").trigger($.Event("keydown", { key: "Enter" }));
+        box.find(".type-zone").val("  Milk ").trigger("focusout");
+        return [added, box.tagging("getTags"), new FormData(box.parent()[0]).getAll("tag[]")];
+    });
+    if (extensions) {
+        check("clipboard and suggestions keep their own whitespace behavior", box => {
+            box.tagging({ clipboard: true, suggestions: ["  New York  "] });
+            const field = box.find(".type-zone");
+            field.trigger($.Event("paste", { clipboardData: { getData: () => " Tea ,  Milk " } }));
+            field.val("new").trigger("input");
+            field.trigger($.Event("keydown", { key: "ArrowDown" }));
+            field.trigger($.Event("keydown", { key: "Enter" }));
+            return [box.tagging("getTags"), field.val(), new FormData(box.parent()[0]).getAll("tag[]")];
+        });
+    }
 
     check("falsy data options override JS settings", box => {
         box.attr({ "data-tag-on-blur": "false", "data-tags-limit": "0", "data-tag-char": "" });
@@ -262,14 +283,14 @@ async function compare() {
     // Repaint rounded borders in full so partial repaints cannot alter edge pixels.
     const args = engine.name() === "chromium" ? ["--disable-partial-raster"] : [];
     const browser = await engine.launch({ args });
-    async function run(jquery, modern, scripts) {
+    async function run(jquery, options, scripts) {
         const page = await browser.newPage({ offline: true });
         try {
             const errors = [];
             page.on("pageerror", error => errors.push(error.message));
             await page.addScriptTag({ path: jquery });
             for (const script of scripts) await page.addScriptTag(script);
-            const results = await page.evaluate(legacyCases, modern);
+            const results = await page.evaluate(legacyCases, options);
             assert.deepEqual(errors, []);
             return results;
         } finally {
@@ -277,24 +298,31 @@ async function compare() {
         }
     }
     try {
-        for (const tag of ["v1.3.3", "v2.0.0"]) {
-            const modern = tag === "v2.0.0";
+        for (const tag of ["v1.3.3", "v2.0.0", "v2.1.1"]) {
+            const modern = tag !== "v1.3.3";
             const dependency = modern ? "jquery" : "jquery371";
             const jquery = process.argv[2] || `node_modules/${dependency}/dist/jquery.min.js`;
             for (const file of ["tagging.js", "tagging.min.js"]) {
-                const expected = await run(jquery, modern, [{ content: fromTag(tag, file) }]);
                 const variants = [[file]];
                 if (modern) {
                     variants.push(file === "tagging.js"
                         ? [file, "tagging.clipboard.js", "tagging.suggestions.js"]
                         : ["tagging.full.min.js"]);
                 }
+                let expected;
                 for (const files of variants) {
-                    const actual = await run(jquery, modern, files.map(path => ({ path })));
+                    // 2.0.0 only shipped the core. Compare matching module builds from 2.1.1.
+                    const extensions = tag === "v2.1.1" && files.at(-1) !== file;
+                    const options = { modern, extensions };
+                    if (!expected || extensions) {
+                        expected = await run(jquery, options, files.map(path => ({ content: fromTag(tag, path) })));
+                    }
+                    const actual = await run(jquery, options, files.map(path => ({ path })));
                     assert.deepEqual(actual, expected);
                     console.log(engine.name(), jquery, files.join(" + "), Object.keys(expected).length, "cases match", tag);
                 }
             }
+            if (tag === "v2.1.1") continue;
             for (const name of modern ? ["index.html", "form.html"] : ["index.html"]) {
                 const original = await demo(browser, jquery, name, { tag });
                 for (const full of modern ? [false, true] : [false]) {

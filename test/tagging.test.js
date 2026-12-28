@@ -129,6 +129,66 @@ for (const jquery of ["jquery371", "jquery3", "jquery"]) {
                 assert.deepEqual(result, [["green"], ["Tag not allowed: 'red'."]]);
             });
 
+            it("trims only when enabled and preserves internal spaces and literal rules", async () => {
+                const result = await page.evaluate(() => {
+                    const box = $("#box").attr("data-trim", "true").text("  ++  New  York  ,  ++  ,   ");
+                    box.tagging({
+                        "tag-char": "++", "no-duplicate-tag-char": true, "case-sensitive": true,
+                        "no-duplicate-callback": null, "forbidden-words": ["  bad"],
+                        "forbidden-words-callback": null
+                    });
+                    box.tagging("add", [" New  York ", " badger ", "a  badger", "  ++++OK ", "  "]);
+                    box.tagging("refresh");
+                    box.tagging("remove", "  badger ");
+                    const other = $("<div data-trim='false'>").appendTo("body");
+                    other.tagging({ trim: true });
+                    other.tagging("add", [" A ", "   "]);
+                    return [box.tagging("getTags"), other.tagging("getTags")];
+                });
+                assert.deepEqual(result, [["New  York", "++OK"], [" a ", "   "]]);
+            });
+
+            it("validates normalized tags after built-in checks and before form and event changes", async () => {
+                const result = await page.evaluate(() => {
+                    const checked = [], added = [];
+                    const box = $("#box").text("  TEA ,  x ").on("add:after", (_, tag) => added.push(tag));
+                    box.tagging({
+                        trim: true, "tags-limit": 2, "no-duplicate-tag-char": true,
+                        "allowed-words": ["tea", "x", "coffee", "late"], "allowed-words-callback": null,
+                        "no-duplicate-callback": null,
+                        validate(tag, editor) {
+                            checked.push([tag, editor.getTags().length]);
+                            return tag.length > 1;
+                        }
+                    });
+                    box.tagging("add", ["#Tea", "other", "   "]);
+                    const rejected = box.tagging("add", " X ");
+                    box.tagging("add", [" #Coffee ", "late"]);
+                    return [checked, rejected, added, new FormData(document.forms[0]).getAll("tag[]")];
+                });
+                assert.deepEqual(result, [
+                    [["tea", 0], ["x", 1], ["x", 1], ["coffee", 1]], false,
+                    ["tea", "coffee"], ["tea", "coffee"]
+                ]);
+            });
+
+            it("requires a synchronous true from validate and leaves trim off by default", async () => {
+                await page.evaluate(() => {
+                    $("#box").tagging({
+                        "no-spacebar": true,
+                        validate: value => value === "async" ? Promise.resolve(true) : value === " ok "
+                    });
+                });
+                const field = page.locator(".type-zone");
+                await field.fill("async");
+                await field.press("Enter");
+                await field.fill(" OK ");
+                await field.press("Tab");
+                assert.deepEqual(await page.evaluate(() => [
+                    $("#box").tagging("getTags"), document.activeElement.id
+                ]), [[" ok "], "next"]);
+            });
+
             it("keeps literal text in sync with form fields and events", async () => {
                 const result = await page.evaluate(() => {
                     const box = $("#box").text("First").attr("data-tags-input-name", "topics");
@@ -361,6 +421,33 @@ it("keeps long Classic tags readable at 320px in the playground and Pen", async 
     }
 });
 
+it("trims before checking length and shows only accepted values in the offline validation demo", async t => {
+    const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 720 } });
+    t.after(() => page.close());
+    page.setDefaultTimeout(5000);
+    await page.goto(pathToFileURL("example/extras.html").href);
+    await page.getByRole("link", { name: "Validation" }).click();
+    const field = page.getByLabel("Cities", { exact: true });
+    const feedback = page.locator("#status");
+    const values = async () => JSON.parse(await page.locator("output").textContent());
+    const initial = ["Acireale", "New York, USA"];
+    assert.deepEqual(await values(), initial);
+
+    await page.getByRole("button", { name: /Try.*LA/ }).click();
+    assert.match(await feedback.textContent(), /3 to 24/);
+    assert.deepEqual(await values(), initial);
+    await page.getByRole("button", { name: /Try.*San José/ }).click();
+    assert.equal(await feedback.textContent(), "");
+    assert.deepEqual(await values(), [...initial, "San José"]);
+
+    await field.fill("   San Diego   ");
+    await field.press("Enter");
+    assert.deepEqual(await values(), [...initial, "San José", "San Diego"]);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole("button", { name: "Reset" }).click();
+    assert.deepEqual(await values(), initial);
+});
+
 it("keeps the playground functional offline, with only AJAX disabled", async t => {
     const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 760 } });
     t.after(() => page.close());
@@ -425,6 +512,9 @@ it("runs the standalone Pen offline with themes, local suggestions and reset", a
     await field.press("ArrowDown");
     await field.press("Enter");
     assert.deepEqual(await values(), [...initial, "Palermo"]);
+    await field.fill("  New York  ");
+    await field.press("Enter");
+    assert.deepEqual(await values(), [...initial, "Palermo", "New York"]);
     await page.getByRole("button", { name: "Reset" }).click();
     assert.deepEqual(await values(), initial);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
