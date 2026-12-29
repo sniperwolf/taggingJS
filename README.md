@@ -1,10 +1,6 @@
-<h1 align="center">
-  <a href="https://sniperwolf.github.io/taggingJS/extras.html">
-    <img src=".github/taggingJS.png" alt="taggingJS — Try the jQuery tag editor with autocomplete" width="100%">
-  </a>
-</h1>
-
 <div align="center">
+
+# taggingJS
 
 [![npm](https://img.shields.io/npm/v/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
 [![Tests](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml/badge.svg)](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml)
@@ -17,6 +13,8 @@
 
 A small jQuery plugin that turns a container into a tag editor. Each tag adds a
 hidden input to the surrounding form. The plugin works without a server or a build step.
+
+[![Try the taggingJS playground with colorful city tags and autocomplete suggestions](.github/taggingJS.png)](https://sniperwolf.github.io/taggingJS/extras.html)
 
 ## Download 2.2.0
 
