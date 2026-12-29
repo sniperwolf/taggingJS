@@ -48,10 +48,12 @@ Check the scripts and CSS under `vendor/sniperwolf/taggingjs/`.
 ## Release checks
 
 Update the version in the source header, package and lock files, Bower and jQuery
-manifests, README and changelog. Keep the jQuery range in sync, with the two
-legacy pins confined to Bower. Composer reads the version from the Git tag.
+manifests, README, changelog and [CodePen setup](extra/codepen/README.md#codepen-setup).
+Keep the jQuery range in sync, with the two legacy pins confined to Bower.
+Composer reads the version from the Git tag.
 Run `composer validate --strict`, both browsers, `npm run test:legacy`,
 `npm audit` and `npm pack --dry-run`. Inspect the tarball
 contents and verify the npm name and publisher permissions before publication.
-The [maintenance notes](MAINTENANCE.md) cover distribution channels and open issues.
-The CI workflow runs tests only. Releases require separate approval.
+CI checks the build, browser behavior and packaging. Releases require separate approval.
+After publication, [verify distribution](MAINTENANCE.md#distribution) and update
+the release status, pinned versions and verification date in the maintenance notes.
