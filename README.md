@@ -1,9 +1,17 @@
-# taggingJS
+<h1 align="center">
+  <a href="https://sniperwolf.github.io/taggingJS/extras.html">
+    <img src=".github/taggingJS.png" alt="taggingJS — Try the jQuery tag editor with autocomplete" width="100%">
+  </a>
+</h1>
+
+<div align="center">
 
 [![npm](https://img.shields.io/npm/v/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
 [![Tests](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml/badge.svg)](https://github.com/sniperwolf/taggingJS/actions/workflows/test.yml)
 [![Monthly downloads](https://img.shields.io/npm/dm/jquery-taggingjs)](https://www.npmjs.com/package/jquery-taggingjs)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
+
+</div>
 
 ## jQuery plugin to tagging like a charm!
 
