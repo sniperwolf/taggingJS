@@ -45,8 +45,8 @@ Use the latest 4.x release for new installations.
 
 <form method="post">
   <label for="topic-input">Topics</label>
-  <div id="topics" data-tags-input-name="topics">coffee, tea</div>
   <button type="submit">Save</button>
+  <div id="topics" data-tags-input-name="topics">coffee, tea</div>
 </form>
 
 <script src="jquery.min.js"></script>
@@ -73,6 +73,29 @@ Open `example/extras.html` in the offline archive or run `npm run demo` there to
 If you see `tagging is not a function`, check that both scripts loaded in order
 and that a second copy of jQuery did not replace the first. After loading,
 `typeof jQuery.fn.tagging` should return `"function"`.
+
+### Using npm with a bundler
+
+Run `npm install jquery-taggingjs@2.2.0 jquery`.
+Keep the form and stylesheet from [Getting started](#getting-started).
+Replace the three script tags with a browser module. This example uses
+top-level `await`, so build it as an ES module and load it with `type="module"`.
+
+```js
+import $ from "jquery";
+
+window.jQuery = $;
+await import("jquery-taggingjs");
+
+const box = $("#topics");
+box.tagging({ placeholder: "Add a topic", "no-spacebar": true });
+box.find(".type-zone").attr("id", "topic-input");
+```
+
+The plugin registers on `window.jQuery`. A static `import "jquery-taggingjs"`
+runs before the assignment, even if it appears later in the file. The dynamic
+import above makes the order explicit. Use a single copy of jQuery and run
+this code on the client only.
 
 ## Optional features
 
@@ -152,6 +175,28 @@ box.tagging("add", ["Green tea", "Milk"]);
 box.tagging("remove", "green tea");
 const tags = box.tagging("getTags");
 ```
+
+### Restoring tags on form reset
+
+A native form reset leaves the current tags in place. To restore the original
+values, put `<button type="reset">Reset</button>` **before the editor** inside
+the form. By default, leaving the input commits a draft. If a tag wraps onto
+a new line, a button below the editor can move out from under the pointer
+during the click. This applies to Save buttons too.
+
+Save the initial tags right after initializing `box`, before any edits.
+
+```js
+const initialTags = box.tagging("getTags");
+box.closest("form").on("reset", () => {
+    box.tagging("reset");
+    box.tagging("add", initialTags);
+});
+```
+
+The plugin's `reset` method clears the tags and draft. Adding the saved array
+restores both the visible tags and the submitted fields. Try the Reset button
+in the [validation demo](https://sniperwolf.github.io/taggingJS/validation.html).
 
 ## Available options
 

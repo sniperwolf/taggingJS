@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
 const { before, after, beforeEach, afterEach, describe, it } = require("node:test");
 const { pathToFileURL } = require("node:url");
 const playwright = require("playwright");
@@ -362,6 +363,47 @@ it("loads the classic demo offline with its fonts, tag names and keyboard contro
     } finally {
         await page.close();
     }
+});
+
+it("runs the README module and restores submitted tags on native form reset", async t => {
+    const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 640 } });
+    t.after(() => page.close());
+    page.setDefaultTimeout(5000);
+
+    // Run the documented snippets with the browser's module loader and local npm files.
+    const readme = readFileSync("README.md", "utf8");
+    const snippets = Array.from(readme.matchAll(/^```js\r?\n([\s\S]*?)^```/gm), match => match[1]);
+    const setup = snippets.find(code => code.startsWith('import $ from "jquery"'));
+    const reset = snippets.find(code => code.startsWith("const initialTags ="));
+    assert.ok(setup && reset, "Missing npm or reset example in README.md");
+    const moduleURL = file => "data:text/javascript;base64," + readFileSync(file, "base64");
+    const imports = {
+        jquery: moduleURL("node_modules/jquery/dist-module/jquery.module.js"),
+        "jquery-taggingjs": moduleURL(require("../package.json").main)
+    };
+    await page.setContent(`
+        <style>${readFileSync("example/tag-basic-style.css", "utf8")}</style>
+        <form>
+            <button type="reset">Reset</button>
+            <label for="topic-input">Topics</label>
+            <div id="topics" data-tags-input-name="topics">coffee, tea</div>
+        </form>
+        <script type="importmap">${JSON.stringify({ imports })}</script>
+        <script type="module">${setup}\n${reset}</script>
+    `);
+    const input = page.getByLabel("Topics");
+    const values = () => page.evaluate(() => new FormData(document.forms[0]).getAll("topics[]"));
+    await input.waitFor();
+    assert.deepEqual(await values(), ["coffee", "tea"]);
+    await input.press("Backspace");
+    await input.fill("milk");
+    await input.press("Enter");
+    assert.deepEqual(await values(), ["coffee", "milk"]);
+    await input.fill("draft");
+    await page.getByRole("button", { name: "Reset" }).click();
+    assert.deepEqual(await values(), ["coffee", "tea"]);
+    assert.deepEqual(await page.evaluate(() => window.jQuery("#topics").tagging("getTags")), ["coffee", "tea"]);
+    assert.equal(await input.inputValue(), "");
 });
 
 it("loads the offline example and updates the form preview", async () => {
